@@ -10,37 +10,48 @@
   <body class="bg-color">
     <div class = "container justify-content-center align-items-center">
         <div class = "row align-items-center justify-content-center">
-
                     <div id="signupBlock" class="bg-white p-4 rounded-4 shadow col-xs-12 col-sm-11 col-md-8 col-lg-4">
                         <h2 class="text-center p-3">Inscription</h2>
                     
-                        <form>
+                        <form method="post">
                             <div class="form-floating mb-3">
-                                <input type="Name" class="form-control" id="floatingInput" placeholder="Nom">
-                                <label for="floatingInput">Nom</label>
+                                <input type="text" class="form-control" id="Nom" placeholder="Nom" required>
+                                <label for="Nom">Nom</label>
                             </div>
 
                             <div class="form-floating mb-3">
-                                <input type="Surname" class="form-control" id="floatingInput" placeholder="Prénom">
-                                <label for="floatingInput">Prénom</label>
+                                <input type="text" class="form-control" id="Prenom" placeholder="Prénom" required>
+                                <label for="Prenom">Prénom</label>
                             </div>
 
                             <div class="form-floating mb-3">
-                                <input type="Email" class="form-control" id="floatingInput" placeholder="Email">
-                                <label for="floatingInput">Email</label>
+                                <input type="email" class="form-control" id="email" placeholder="Email" required>
+                                <label for="email">Email</label>
                             </div>
 
                             <div class="form-floating mb-3">
-                                <input type="Password" class="form-control" id="floatingInput" placeholder="Password">
-                                <label for="floatingInput">Mot de passe</label>
+                                <input type="password" class="form-control" id="Password" placeholder="Mdp" required>
+                                <label for="Mdp">Mot de passe</label>
                             </div>
 
-                            <div class="form-floating mb-3">
-                                <input type="Password" class="form-control" id="floatingInput" placeholder="Password">
-                                <label for="floatingInput">Comfirmez le mot de passe</label>
+                            <div class="form-floating ">
+                                <input type="Password" class="form-control" id="MdpConf" placeholder="Password" required>
+                                <label for="MdpConf">Confirmez le mot de passe</label>
                             </div>
 
-                            <button type="submit" class="w-100 btn btn-primary">S'inscrire</button>
+                            <div class="row p-1 align-items-center justify-content-center">
+                                <div class=" col-sm-12 col-md-6 p-2">
+                                    <input type="radio" class="btn-check" name="options-outlined" id="success-primary" checked>
+                                    <label class="btn btn-outline-primary w-100" for="success-primary">Organisateur</label>
+                                </div>   
+                                <div class=" col-sm-12 col-md-6 p-2"> 
+                                    <input type="radio" class="btn-check" name="options-outlined" id="danger-primary" >
+                                    <label class="btn btn-outline-primary w-100 " for="danger-primary">Participant</label>
+                                </div>
+
+                            </div>
+
+                            <button type="submit" class="w-100 btn p-3 btn-primary">S'inscrire</button>
 
                             <p class="text-center mt-3">Déjà inscrit ? <a href="login.html">Connectez-vous</a></p>
                         
