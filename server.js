@@ -20,7 +20,7 @@ function createNewUser(req){
 }
 
 app.get("/signup", (req, res) => {
-    res.sendFile(path.join(__dirname, "public", "signup.html"));
+    res.sendFile(path.join(__dirname, "public", "sign-page/signup.html"));
 })
 
 app.post("/signup", (req, res) => {
