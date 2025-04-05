@@ -6,6 +6,10 @@ const PORT = 3000; // Utilise la variable d'environnement PORT ou 3000 par défa
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: true }));
 
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'public'));
+
+
 function createNewUser(req){
     let role;
     if(req.body.participant) role = false;
@@ -27,6 +31,34 @@ app.post("/signup", (req, res) => {
     let user = createNewUser(req);
     console.log(user);
 })
+
+app.get("/dashboard", (req, res) => {
+    let event1 = {
+        nom: "Les Pavlovas",
+        description: "Réunion de gestion de patrimoine",
+        users: [
+            {nom: "Cisse", prenom: "Sekou", email: "sekou@cisse.fr"},
+            {nom: "Qayyum", prenom: "Saif", email: "qayyum@saif.fr"},
+            {nom: "Codraro", prenom: "Marcello", email: "marcello@codraro.fr"},
+            {nom: "Lajnef", prenom: "Youssef", email: "laj9@youssef.fr"},
+            {nom: "Bocoum", prenom: "Samba", email: "bocoum@deadlysins.fr"}
+        ]
+    };
+
+    let event2 = {
+        nom: "Les demoiselles du téléphones",
+        description: "Soirée sans téléphones",
+        users: [
+            {nom: "Lacy", prenom: "Steve", email: "dark@red.com"},
+            {nom: "Orange County", prenom: "Rex", email: "rex@orangecounty.uk"},
+        ]
+    };
+
+    let events = [];
+
+    res.render("dashboard", {prenom: "Sekou", nom: "Cisse", nombreEvent: events.length, events: events});
+})
+
 
 app.listen(PORT, () => {
     console.log(`Serveur démarré sur le port ${PORT}`);
