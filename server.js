@@ -54,7 +54,7 @@ app.get("/dashboard", (req, res) => {
         ]
     };
 
-    let events = [];
+    let events = [event1,event2];
 
     res.render("dashboard", {prenom: "Sekou", nom: "Cisse", nombreEvent: events.length, events: events});
 })
