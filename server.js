@@ -28,6 +28,15 @@ app.post("/signup", (req, res) => {
     console.log(user);
 })
 
+app.get("/signin", (req, res) => {
+    res.sendFile(path.join(__dirname, "public", "sign-page/signin.html"));
+})
+
+app.post("/signup", (req, res) => {
+    let user = createNewUser(req);
+    console.log(user);
+})
+
 app.listen(PORT, () => {
     console.log(`Serveur démarré sur le port ${PORT}`);
 });
