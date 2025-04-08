@@ -6,6 +6,19 @@ const PORT = 3000; // Utilise la variable d'environnement PORT ou 3000 par défa
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: true }));
 
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'public')); // Dossier où sont stockés les fichiers .ejs
+
+const usersTest = [
+    {nom: "Cisse", prenom: "Sekou", email: "sekou@cisse.fr", password: "stronger"},
+    {nom: "Qayyum", prenom: "Saif", email: "qayyum@saif.fr", password: "than"},
+    {nom: "Codraro", prenom: "Marcello", email: "marcello@codraro.fr", password: "me"},
+    {nom: "Lajnef", prenom: "Youssef", email: "laj9@youssef.fr", password: "amy"},
+    {nom: "Bocoum", prenom: "Samba", email: "bocoum@deadlysins.fr", password: "winehouse"},
+    {nom: "Lacy", prenom: "Steve", email: "dark@red.com", password: "j'laime"},
+    {nom: "Orange County", prenom: "Rex", email: "rex@orangecounty.uk", password: "trop"}
+]
+
 function createNewUser(req){
     let role;
     if(req.body.participant) role = false;
@@ -19,6 +32,16 @@ function createNewUser(req){
     }
 }
 
+function findUser(email, password){
+    for(let user of usersTest){
+        if(user.email === email){
+            if(user.password === password) return user;
+            else return -1;
+        };
+    }
+    return -2;
+}
+
 app.get("/signup", (req, res) => {
     res.sendFile(path.join(__dirname, "public", "sign-page/signup.html"));
 })
@@ -29,13 +52,20 @@ app.post("/signup", (req, res) => {
 })
 
 app.get("/signin", (req, res) => {
-    res.sendFile(path.join(__dirname, "public", "sign-page/signin.html"));
+    res.render("sign-page/signin/signin", {errorMessage: undefined});
 })
 
-app.post("/signup", (req, res) => {
-    let user = createNewUser(req);
+app.post("/signin", (req, res) => {
+    let user = findUser(req.body.email, req.body.password);
     console.log(user);
+    if(user === -1) res.render("sign-page/signin/signin", {errorMessage: "Mot de passe incorrect"});
+    else if(user === -2) res.render("sign-page/signin/signin", {errorMessage: "L'e-mail n'est pas enregistré"});
 })
+
+app.get('/forgotPassword', (req, res) => {
+    res.render('mot-de-passe-oublie');
+});
+
 
 app.listen(PORT, () => {
     console.log(`Serveur démarré sur le port ${PORT}`);

@@ -1,0 +1,27 @@
+body{
+    display: flex;
+    height: 100vh;
+    justify-content: center;
+    align-items: center;
+    background-color: rgb(251, 251, 251);
+}
+
+.togglePassword{
+    cursor: pointer;
+}
+
+#errorPanel{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+#errorMessage{
+    flex: 1;
+    border: 2px solid #EF9A9A;
+    background-color: #FFCDD2;
+    text-align: center;
+    border-radius: 10px;
+    padding: 10px;
+}
