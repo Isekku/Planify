@@ -69,7 +69,16 @@ app.post("/signin", (req, res) => {
 })
 
 app.get('/forgotPassword', (req, res) => {
-    res.render('mot-de-passe-oublie');
+    res.render("sign-page/forgot-password/forgot-password", {errorMessage: undefined});
+});
+
+app.post('/forgotPassword', (req, res) => {
+    if(findUser(req.body.email, undefined) === -1){
+        console.log("Mettre en place la gestion d'envoi de mail");
+    }
+    else{
+        res.render("sign-page/forgot-password/forgot-password", {errorMessage: "L'e-mail n'est pas enregistré"});
+    }
 });
 
 
