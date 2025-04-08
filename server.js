@@ -1,7 +1,7 @@
 const express = require('express');
 const path = require('path')
 const app = express();
-const PORT = 3000; // Utilise la variable d'environnement PORT ou 3000 par défaut
+const PORT = 2700; // Utilise la variable d'environnement PORT ou 3000 par défaut
 
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: true }));
@@ -56,7 +56,7 @@ app.get("/dashboard", (req, res) => {
 
     let events = [event1,event2];
 
-    res.render("dashboard", {prenom: "Sekou", nom: "Cisse", nombreEvent: events.length, events: events});
+    res.render("dashboard", {prenom: "Mamadou", nom: "Cisse", nombreEvent: events.length, events: events});
 })
 
 
