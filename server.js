@@ -43,12 +43,18 @@ function findUser(email, password){
 }
 
 app.get("/signup", (req, res) => {
-    res.sendFile(path.join(__dirname, "public", "sign-page/signup.html"));
+    res.render("sign-page/signup/signup", {errorMessage: undefined});
 })
 
 app.post("/signup", (req, res) => {
-    let user = createNewUser(req);
-    console.log(user);
+    let user = findUser(req.body.email, req.body.password);
+    if(user != -2){
+        res.render("sign-page/signup/signup", {errorMessage: "Compte déjà existant"});
+    }
+    else{
+        user = createNewUser(req);
+        console.log(user);
+    }
 })
 
 app.get("/signin", (req, res) => {
