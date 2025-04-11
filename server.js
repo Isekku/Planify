@@ -72,6 +72,35 @@ app.get("/", (req, res) => {
     console.log(req.session.user);
 })
 
+app.get("/dashboard", (req, res) => {
+    let event1 = {
+        nom: "Les Pavlovas",
+        description: "Réunion de gestion de patrimoine",
+        date: "2025-04-12",
+        users: [
+            {nom: "Cisse", prenom: "Sekou", email: "sekou@cisse.fr"},
+            {nom: "Qayyum", prenom: "Saif", email: "qayyum@saif.fr"},
+            {nom: "Codraro", prenom: "Marcello", email: "marcello@codraro.fr"},
+            {nom: "Lajnef", prenom: "Youssef", email: "laj9@youssef.fr"},
+            {nom: "Bocoum", prenom: "Samba", email: "bocoum@deadlysins.fr"}
+        ]
+    };
+
+    let event2 = {
+        nom: "Les demoiselles du téléphones",
+        description: "Soirée sans téléphones",
+        date: "2025-04-10",
+        users: [
+            {nom: "Lacy", prenom: "Steve", email: "dark@red.com"},
+            {nom: "Orange County", prenom: "Rex", email: "rex@orangecounty.uk"},
+        ]
+    };
+
+    let events = [event1,event2];
+
+    res.render("dashboard/dashboard", {prenom: "Mamadou", nom: "Cisse", nombreEvent: events.length, events: events});
+})
+
 app.get("/signup", (req, res) => {
     res.render("sign-page/signup/signup", {errorMessage: undefined});
 })
