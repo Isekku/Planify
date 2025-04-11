@@ -1,7 +1,7 @@
 const express = require('express');
 const path = require('path')
 const app = express();
-const PORT = 3000; // Utilise la variable d'environnement PORT ou 3000 par défaut
+const PORT = 2700; // Utilise la variable d'environnement PORT ou 3000 par défaut
 
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: true }));
@@ -64,23 +64,7 @@ app.get("/signin", (req, res) => {
 app.post("/signin", (req, res) => {
     let user = findUser(req.body.email, req.body.password);
     console.log(user);
-    if(user === -1) res.render("sign-page/signin/signin", {errorMessage: "Mot de passe incorrect"});
-    else if(user === -2) res.render("sign-page/signin/signin", {errorMessage: "L'e-mail n'est pas enregistré"});
 })
-
-app.get('/forgotPassword', (req, res) => {
-    res.render("sign-page/forgot-password/forgot-password", {errorMessage: undefined});
-});
-
-app.post('/forgotPassword', (req, res) => {
-    if(findUser(req.body.email, undefined) === -1){
-        console.log("Mettre en place la gestion d'envoi de mail");
-    }
-    else{
-        res.render("sign-page/forgot-password/forgot-password", {errorMessage: "L'e-mail n'est pas enregistré"});
-    }
-});
-
 
 app.listen(PORT, () => {
     console.log(`Serveur démarré sur le port ${PORT}`);
