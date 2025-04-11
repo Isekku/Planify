@@ -84,10 +84,10 @@ async function getUserMeetings(user){
     try {
         const result = await pool.query(
             'SELECT reunion.* FROM reunion JOIN participation ON id = id_reunion WHERE email_participant = $1 ',
-            [user.email]
+            [user]
         );
-        console.log(result);
-        return result;
+        console.log(result.rows);
+        return result.rows;
     } catch(err) {
         console.error("Erreur de récupération des réunions utilisateur :", err);
         return [];
@@ -111,10 +111,10 @@ async function getUserInvitations(user){
     try {
         const result = await pool.query(
             'SELECT reunion.* FROM reunion JOIN invitation ON id = id_reunion WHERE email_participant = $1 ',
-            [user.email]
+            [user]
         );
-        console.log(result);
-        return result;
+        console.log(result.rows);
+        return result.rows;
     } catch(err) {
         console.error("Erreur de récupération des invitations utilisateur :", err);
         return [];
@@ -179,10 +179,13 @@ app.get("/", (req, res) => {
 app.get("/dashboard", async (req, res) => {
     if(!verif_connection(req, res)) return;
     
-    let result = await pool.query('SELECT * FROM reunion WHERE email_organisateur = $1', [req.session.user.email]);
-    console.log()
+    let result = await getUserInvitations(req.session.user.email);
+    for(let row of result){
+        row.users = await getMeetingUsers(row);
+        console.log(row);
+    }
 
-    res.render("dashboard/dashboard", {prenom: req.session.user.prenom, nom: req.session.user.nom, nombreEvent: result.rows.length, events: result.rows});
+    res.render("dashboard/dashboard", {prenom: req.session.user.prenom, nom: req.session.user.nom, nombreEvent: result.length, events: result});
 })
 
 app.get("/signup", (req, res) => {
