@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS utilisateur (
 CREATE TABLE IF NOT EXISTS reunion (
     id SERIAL PRIMARY KEY,
     nom VARCHAR(255) NOT NULL,
+    description VARCHAR(200) NOT NULL,
     email_organisateur VARCHAR(255),
     date DATE,
     heure_debut TIME,

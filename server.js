@@ -23,16 +23,32 @@ app.set('views', path.join(__dirname, 'public')); // Dossier où sont stockés l
 const pool = require('./db');
 
 function createNewUser(req){
-    let role;
-    if(req.body.participant) role = false;
-    else role = true;
     return {
         nom: req.body.nom,
         prenom: req.body.prenom,
         email: req.body.email,
         password: req.body.password,
-        isOrganisateur: role
     }
+}
+
+function createEvent(organisateur,nom, description, date, heure_deb, heure_fin, users){
+    return {
+        email_organisateur: organisateur,
+        nom: nom,
+        description: description,
+        date: date,
+        heure_deb: heure_deb,
+        heure_fin: heure_fin,
+        users: users
+    }
+}
+
+function verif_connection(req, res){
+    if (!req.session.user) {
+        res.redirect("/signin");
+        return false;
+    }
+    return true;
 }
 
 async function findUser(email, password){
@@ -64,44 +80,45 @@ async function insertUser(user){
     }
 }
 
-app.get("/", (req, res) => {
-    if (!req.session.user) {
-        console.log("Bref, je suis pas connecté");
-        return res.redirect("/signin");
+async function createMeeting(event){
+    try{
+       const result = await pool.query(
+            'INSERT INTO reunion (nom, email_organisateur, description, date_reunion, heure_debut, heure_fin) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id',
+            [event.nom, event.email_organisateur, event.description, event.date, event.heure_deb, event.heure_fin]
+        );
+        console.log(`Reunion ${event.nom} inséré`);
+        
+        const id = result.rows[0].id;
+
+        for(let user of event.users){
+            await pool.query(
+                'INSERT INTO participation (id_reunion, email_participant) VALUES ($1, $2)',
+                [id, user]
+            );
+            console.log(`Utilisateur ${user.email} inséré`);
+        }
+        console.log("Meeting ajouté avec succès");
+    } catch(err) {
+        console.error("Erreur lors de l'insertion du meeting :", err);
+        return [];
     }
-    console.log(req.session.user);
+}
+
+app.get("/", (req, res) => {
+    if(!verif_connection(req, res)) return;
 })
 
-app.get("/dashboard", (req, res) => {
-    let event1 = {
-        nom: "Les Pavlovas",
-        description: "Réunion de gestion de patrimoine",
-        date: "2025-04-12",
-        users: [
-            {nom: "Cisse", prenom: "Sekou", email: "sekou@cisse.fr"},
-            {nom: "Qayyum", prenom: "Saif", email: "qayyum@saif.fr"},
-            {nom: "Codraro", prenom: "Marcello", email: "marcello@codraro.fr"},
-            {nom: "Lajnef", prenom: "Youssef", email: "laj9@youssef.fr"},
-            {nom: "Bocoum", prenom: "Samba", email: "bocoum@deadlysins.fr"}
-        ]
-    };
+app.get("/dashboard", async (req, res) => {
+    if(!verif_connection(req, res)) return;
+    
+    let result = await pool.query('SELECT * FROM reunion WHERE email_organisateur = $1', [req.session.user.email]);
+    console.log()
 
-    let event2 = {
-        nom: "Les demoiselles du téléphones",
-        description: "Soirée sans téléphones",
-        date: "2025-04-10",
-        users: [
-            {nom: "Lacy", prenom: "Steve", email: "dark@red.com"},
-            {nom: "Orange County", prenom: "Rex", email: "rex@orangecounty.uk"},
-        ]
-    };
-
-    let events = [event1,event2];
-
-    res.render("dashboard/dashboard", {prenom: "Mamadou", nom: "Cisse", nombreEvent: events.length, events: events});
+    res.render("dashboard/dashboard", {prenom: req.session.user.prenom, nom: req.session.user.nom, nombreEvent: result.rows.length, events: result.rows});
 })
 
 app.get("/signup", (req, res) => {
+    if(verif_connection(req, res)) return res.redirect('/dashboard');
     res.render("sign-page/signup/signup", {errorMessage: undefined});
 })
 
@@ -118,6 +135,7 @@ app.post("/signup", async (req, res) => {
 })
 
 app.get("/signin", (req, res) => {
+    if(req.session.user) return res.redirect("/dashboard")
     res.render("sign-page/signin/signin", {errorMessage: undefined});
 })
 
@@ -137,11 +155,12 @@ app.post("/signin", async (req, res) => {
             nom: user.nom
         };
         console.log("Utilisateur connecté : ", req.session.user);
-        res.redirect("/");
+        res.redirect("/dashboard");
     }
 })
 
 app.get('/forgotPassword', (req, res) => {
+    if(verif_connection(req, res)) return res.redirect("/dashboard");
     res.render("sign-page/forgot-password/forgot-password", {errorMessage: undefined});
 });
 
