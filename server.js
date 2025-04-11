@@ -64,6 +64,66 @@ async function insertUser(user){
     }
 }
 
+async function getUserMeetings(user){
+    try {
+        const result = await pool.query(
+            'SELECT reunion.* FROM reunion JOIN participation ON id = id_reunion WHERE email_participant = $1 ',
+            [user.email]
+        );
+        console.log(result);
+        return result;
+    } catch(err) {
+        console.error("Erreur de récupération des réunions utilisateur :", err);
+        return [];
+    }
+}
+
+async function getUserInvitations(user){
+    try {
+        const result = await pool.query(
+            'SELECT reunion.* FROM reunion JOIN invitation ON id = id_reunion WHERE email_participant = $1 ',
+            [user.email]
+        );
+        console.log(result);
+        return result;
+    } catch(err) {
+        console.error("Erreur de récupération des invitations utilisateur :", err);
+        return [];
+    }
+}
+
+async function removeInvitation(invitation){
+    try{
+        await pool.query(
+            'DELETE FROM invitation WHERE id_reunion = $1 and email_participant = $2',
+            [invitation.id_reunion,invitation.email]
+        );
+        console.log(`L'invitation:${invitation.id_reunion} pour l'utilisateur ${user.email} à été supprimée`);
+    } catch(err){
+        console.error("Erreur de suppression d'invitation: ",err);
+        return [];
+    }
+}
+
+async function acceptInvitation(invitation) {
+    try{
+        await pool.query(
+            'INSERT INTO participation (id_reunion,email_participant) VALUES ($1,$2)',
+            [invitation.id_reunion,invitation.email_participant]
+        );
+        console.log(`L'invitation:${invitation.id_reunion} pour l'utilisateur ${user.email} à été insérée comme participation`)
+        removeInvitation(invitation);
+    }catch(err){
+        console.error("Erreur lors de l'acceptation d'une invitation : ",err);
+        return[];
+    }
+}
+
+
+
+
+
+
 app.get("/", (req, res) => {
     if (!req.session.user) {
         console.log("Bref, je suis pas connecté");
