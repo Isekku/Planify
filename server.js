@@ -36,6 +36,7 @@ app.get("/dashboard", (req, res) => {
     let event1 = {
         nom: "Les Pavlovas",
         description: "Réunion de gestion de patrimoine",
+        date: "2025-04-12",
         users: [
             {nom: "Cisse", prenom: "Sekou", email: "sekou@cisse.fr"},
             {nom: "Qayyum", prenom: "Saif", email: "qayyum@saif.fr"},
@@ -48,6 +49,7 @@ app.get("/dashboard", (req, res) => {
     let event2 = {
         nom: "Les demoiselles du téléphones",
         description: "Soirée sans téléphones",
+        date: "2025-04-10",
         users: [
             {nom: "Lacy", prenom: "Steve", email: "dark@red.com"},
             {nom: "Orange County", prenom: "Rex", email: "rex@orangecounty.uk"},
@@ -56,7 +58,7 @@ app.get("/dashboard", (req, res) => {
 
     let events = [event1,event2];
 
-    res.render("dashboard", {prenom: "Mamadou", nom: "Cisse", nombreEvent: events.length, events: events});
+    res.render("dashboard/dashboard", {prenom: "Mamadou", nom: "Cisse", nombreEvent: events.length, events: events});
 })
 
 

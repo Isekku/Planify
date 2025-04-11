@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body class="bg-color">
+  <div class="container-fluid justify-content-center align-items-center">
+    <header class="py-3 px-3 d-flex justify-content-end">
+      <div>
+        <nav class="bi bi-person-circle fs-1"></nav>
+      </div>
+    </header>
+    <div class="p-5 d-flex justify-content-center">
+      <h1>Bienvenue, <%= nom %> <%= prenom %> !</h1>
+    </div>
+    
+    <div id="test" class="row align-items-center justify-content-center">
+      <div class="col-sm-12 col-md-10 col-lg-8"> 
+        <div class="h-100"> 
+          <div id="texteCarrousel" class="carousel slide" data-bs-ride="carousel">
+            <div id="indicators" class="carousel-indicators"></div>
+            <div id="movingPart" class="carousel-inner shadow rounded-5 h-100"></div>
+            <button id="prevBtn" class="carousel-control-prev" type="button" data-bs-target="#texteCarrousel" data-bs-slide="prev" style="display: none;">
+              <span class="carousel-control-prev-icon" aria-hidden="true" style="filter: invert(1);"></span>
+              <span class="visually-hidden">Précédent</span>
+            </button>
+            <button id="nextBtn" class="carousel-control-next" type="button" data-bs-target="#texteCarrousel" data-bs-slide="next" style="display: none;">
+              <span class="carousel-control-next-icon" aria-hidden="true" style="filter: invert(1);"></span>
+              <span class="visually-hidden">Suivant</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row d-flex justify-content-center p-1 mt-5">
+      <div class="col-md-6 col-lg-5 mb-4 mb-lg-0">
+        <div class="shadow rounded-4 h-100 p-4 d-flex align-items-center">
+          <div>
+            <h3>Réunion</h3>
+            <p class="lead">...</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-lg-1 d-none d-lg-block"></div>
+      
+      <div id="calendar" class="col-md-6 col-lg-5">
+        <div id="calendarBackground" class="shadow rounded-4 h-100 d-flex flex-column">
+          <div class="p-3">
+            <h3 id="month-name" class="text-center"></h3>
+          </div>
+          <div class="table">
+            <table class="table table-bordered text-center">
+              <thead><tr id="weekDays"></tr></thead>
+              <tbody id="calendarDays"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const events = <%- JSON.stringify(events) %>;
+    
+    function displayEvent() {
+      if (events.length > 0) {
+        events.forEach((ev, index) => {
+          $('#indicators').append(`
+            <button type="button" data-bs-target="#texteCarrousel" data-bs-slide-to="${index}" 
+            ${index === 0 ? 'class="active"' : ''} style="filter: invert(1);"></button>
+          `);
+          
+          const participantsId = `participants-${index}`;
+
+          $('#movingPart').append(`                  
+          <div class="carousel-item h-100 ${index === 0 ? 'active' : ''}">
+            <div class="d-flex align-items-center justify-content-center h-100">
+              <div class="p-5">
+                <h2>${ev.nom}</h2>
+                  <p class="lead">${ev.description}</p>
+                  <p class="lead" id="${participantsId}"></p> 
+                <div class="d-flex justify-content-center gap-3 mt-4">
+                  <button class="btn btn-success">Participer</button>
+                  <button class="btn btn-danger">Décliner</button>
+                </div>
+              </div>
+            </div>
+          </div>`);
+
+          if(ev.users.length<1){
+            $(`#${participantsId}`).append(`<h3>Pas de participants</h3>`);
+          }
+          else{
+            $(`#${participantsId}`).append(`<h3>Participants: </h3>`);
+            ev.users.forEach((user,userIndex) =>{
+              $(`#${participantsId}`).append(`${user.prenom} ${user.nom}${userIndex > ev.users.length-2 ? '' : ', '}`)
+            })
+          }
+        });
+
+        if (events.length > 1) {
+          $('#prevBtn').show();
+          $('#nextBtn').show();
+        }
+      } else {
+        $('#test').hide();
+      }
+    }
+
+    function renderCalendar(events) {
+      const today = new Date();
+      const todayDay = today.getDate();
+      const year = today.getFullYear();
+      const month = today.getMonth();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const firstDay = new Date(year, month, 1).getDay();
+      const adjustedFirstDay = (firstDay === 0) ? 6 : firstDay - 1;
+      const weekDays = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
+      const monthNames = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", 
+                          "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+
+      $('#month-name').append(`${monthNames[month]}`);
+      weekDays.forEach(day=>{
+        $('#weekDays').append(`<th>${day}</th>`)
+      });
+
+      let date = 1;
+      const totalRows = Math.ceil((daysInMonth + adjustedFirstDay) / 7);
+      
+      for (let row = 0; row < totalRows; row++) {
+        let tr = document.createElement('tr');
+        
+        for (let col = 0; col < 7; col++) {
+          let td = document.createElement('td');
+        
+          if ((row === 0 && col < adjustedFirstDay) || (date > daysInMonth)) {
+            td.textContent = '';
+          } else {
+            td.textContent = date;
+            if(date===todayDay){
+              $(td).addClass("today");
+            }
+            $(td).click(function() {
+              
+                $('.col-md-6.col-lg-5:first h3').text('Réunion du ' + $(this).text());
+                $('.col-md-6.col-lg-5:first .lead').text('Événements prévus le ' + $(this).text());
+            });
+            date++;
+          }
+          tr.appendChild(td);
+        }
+        
+        $('#calendarDays').append(tr);
+      }
+    }
+
+    displayEvent();
+    renderCalendar(events);
+  </script>
+</body>
+</html>
