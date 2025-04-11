@@ -78,6 +78,19 @@ async function getUserMeetings(user){
     }
 }
 
+async function getMeetingUsers(meeting){
+    try {
+        const result = await pool.query(
+            'SELECT utilisateur.* FROM utilisateur JOIN participation ON email = email_participant WHERE id_reunion = $1',
+            [meeting.id]
+        );
+        return result.rows;
+    } catch(err) {
+        console.error("Erreur de récupération des utilisateurs de la réunion :", err);
+        return [];
+    }
+}
+
 async function getUserInvitations(user){
     try {
         const result = await pool.query(
