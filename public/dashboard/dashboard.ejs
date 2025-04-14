@@ -19,7 +19,7 @@
       <h1>Bienvenue, <%= nom %> <%= prenom %> !</h1>
     </div>
     
-    <div id="test" class="row align-items-center justify-content-center">
+    <div id="propositions" class="row align-items-center justify-content-center">
       <div class="col-sm-12 col-md-10 col-lg-8"> 
         <div class="h-100"> 
           <div id="texteCarrousel" class="carousel slide" data-bs-ride="carousel">
@@ -27,11 +27,9 @@
             <div id="movingPart" class="carousel-inner shadow rounded-5 h-100"></div>
             <button id="prevBtn" class="carousel-control-prev" type="button" data-bs-target="#texteCarrousel" data-bs-slide="prev" style="display: none;">
               <span class="carousel-control-prev-icon" aria-hidden="true" style="filter: invert(1);"></span>
-              <span class="visually-hidden">Précédent</span>
             </button>
             <button id="nextBtn" class="carousel-control-next" type="button" data-bs-target="#texteCarrousel" data-bs-slide="next" style="display: none;">
               <span class="carousel-control-next-icon" aria-hidden="true" style="filter: invert(1);"></span>
-              <span class="visually-hidden">Suivant</span>
             </button>
           </div>
         </div>
@@ -66,36 +64,89 @@
     </div>
   </div>
 
-  <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
   <script>
-    const events = <%- JSON.stringify(events) %>;
     
-    function displayEvent() {
-      if (events.length > 0) {
-        events.forEach((ev, index) => {
+    let removeEvent = 0;
+    let invitations = [];
+    let participations = [];
+
+    function loadParticipations() {
+      $.get("/api/participations", function(data) {
+       participations = data;
+        displayCalendar(); 
+        }).fail(function(error) {
+        console.error("Erreur lors du chargement des participations:", error);
+      });
+    }
+
+    function loadInvitations() {
+      $.get("/api/invitations", function(data) {
+        invitations = data;
+        displayInvitations();
+        displayCalendar();
+      }).fail(function(error) {
+        console.error("Erreur lors du chargement des invitations:", error);
+      });
+    }
+
+    function decline(index){
+      const invitId = invitations[index].id;
+
+      $.post("/api/invitations/decline", { id_reunion: invitId }, function(response) {
+        console.log("Invitation déclinée avec succès");
+        loadInvitations();
+      });
+      
+    }
+
+    function accept(index){
+      const invitId = invitations[index].id;
+
+      $.post("/api/invitaions/accept",{ id_reunion: invitId}, function(response) {
+        console.log("Invitation accepté avec succès");
+        loadInvitations();
+
+      });
+    }
+    
+    function displayInvitations() {
+      $('#indicators').empty();
+      $('#movingPart').empty();
+      if (invitations.length > 0) {
+        invitations.forEach((ev, index) => {
+          
           $('#indicators').append(`
-            <button type="button" data-bs-target="#texteCarrousel" data-bs-slide-to="${index}" 
+            <button id="indicator-${index}" type="button" data-bs-target="#texteCarrousel" data-bs-slide-to="${index}" 
             ${index === 0 ? 'class="active"' : ''} style="filter: invert(1);"></button>
           `);
           
           const participantsId = `participants-${index}`;
 
           $('#movingPart').append(`                  
-          <div class="carousel-item h-100 ${index === 0 ? 'active' : ''}">
+          <div id="elem${index}"class="carousel-item h-100 ${index === 0 ? 'active' : ''}">
             <div class="d-flex align-items-center justify-content-center h-100">
               <div class="p-5">
                 <h2>${ev.nom}</h2>
                   <p class="lead">${ev.description}</p>
                   <p class="lead" id="${participantsId}"></p> 
                 <div class="d-flex justify-content-center gap-3 mt-4">
-                  <button class="btn btn-success">Participer</button>
-                  <button class="btn btn-danger">Décliner</button>
+                  <button id="participer${index}" class="btn btn-success">Participer</button>
+                  <button id="decliner${index}" class="btn btn-danger">Décliner</button>
                 </div>
               </div>
             </div>
           </div>`);
+
+          $(`#participer${index}`).click(function() {
+            accept(index);
+          });
+          
+          $(`#decliner${index}`).click(function() {
+            decline(index);
+          });
 
           if(ev.users.length<1){
             $(`#${participantsId}`).append(`<h3>Pas de participants</h3>`);
@@ -108,16 +159,21 @@
           }
         });
 
-        if (events.length > 1) {
+        if (invitations.length > 1) {
           $('#prevBtn').show();
           $('#nextBtn').show();
+        }else{
+          $('#prevBtn').hide();
+          $('#nextBtn').hide();
+          $('#indicators').hide();
         }
       } else {
-        $('#test').hide();
+        $('#proposition').hide();
       }
     }
 
-    function renderCalendar(events) {
+
+    function displayCalendar() {
       const today = new Date();
       const todayDay = today.getDate();
       const year = today.getFullYear();
@@ -160,7 +216,7 @@
               $(td).addClass("today");
             }
             $(td).click(function() {
-              
+                
                 $('.col-md-5.col-lg-5:first h3').text('Réunion du ' + $(this).text());
                 $('.col-md-5.col-lg-5:first .lead').text('Événements prévus le ' + $(this).text());
             });
@@ -173,8 +229,15 @@
       }
     }
 
-    displayEvent();
-    renderCalendar(events);
+    $(document).ready(function() {
+      loadInvitations();
+      displayCalendar();
+      console.log(invitations);
+
+      setInterval(loadInvitations, 30000);
+    });
+
+    
 
   </script>
 </body>
