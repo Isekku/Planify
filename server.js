@@ -45,7 +45,6 @@ function createEvent(organisateur,nom, description, date, heure_deb, heure_fin, 
 
 function verif_connection(req, res){
     if (!req.session.user) {
-        res.redirect("/signin");
         return false;
     }
     return true;
@@ -63,6 +62,20 @@ async function findUser(email, password){
         return -2;
     } catch (err) {
         console.error("Erreur lors de la recherche de l'utilisateur :", err);
+        return [];
+    }
+}
+
+async function findEvent(event){
+    try {
+        const result = await pool.query(
+            'SELECT * FROM reunion WHERE email_organisateur = $1 AND nom = $2 AND date_reunion = $3 AND heure_debut = $4 AND heure_fin = $5 AND description = $6',
+            [event.email_organisateur, event.nom, event.date, event.heure_deb, event.heure_fin, event.description]
+        );
+        if(result.rows.length > 0) return true;
+        else return false;
+    } catch(err) {
+        console.error("Erreur lors de la recherche de l'évènements");
         return [];
     }
 }
@@ -173,11 +186,11 @@ async function createMeeting(event){
 }
 
 app.get("/", (req, res) => {
-    if(!verif_connection(req, res)) return;
+    if(!verif_connection(req, res)) return res.redirect("/signin");
 })
 
 app.get("/dashboard", async (req, res) => {
-    if(!verif_connection(req, res)) return;
+    if(!verif_connection(req, res)) return res.redirect("/signin");
     
     let result = await getUserInvitations(req.session.user.email);
     for(let row of result){
@@ -185,39 +198,40 @@ app.get("/dashboard", async (req, res) => {
         console.log(row);
     }
 
-    res.render("dashboard/dashboard", {prenom: req.session.user.prenom, nom: req.session.user.nom, nombreEvent: result.length, events: result});
+    return res.render("dashboard/dashboard", {prenom: req.session.user.prenom, nom: req.session.user.nom, nombreEvent: result.length, events: result});
 })
 
 app.get("/signup", (req, res) => {
     if(verif_connection(req, res)) return res.redirect('/dashboard');
-    res.render("sign-page/signup/signup", {errorMessage: undefined});
+    return res.render("sign-page/signup/signup", {errorMessage: undefined, successMessage: undefined});
 })
 
 app.post("/signup", async (req, res) => {
     let user = await findUser(req.body.email, req.body.password);
     console.log(user);
     if(user != -2){
-        res.render("sign-page/signup/signup", {errorMessage: "Compte déjà existant"});
+        return res.render("sign-page/signup/signup", {errorMessage: "Compte déjà existant", successMessage: undefined});
     }
     else{
         user = createNewUser(req);
         await insertUser(user);
+        return res.redirect("/dashboard")
     }
 })
 
 app.get("/signin", (req, res) => {
     if(req.session.user) return res.redirect("/dashboard")
-    res.render("sign-page/signin/signin", {errorMessage: undefined});
+    return res.render("sign-page/signin/signin", {errorMessage: undefined, successMessage: undefined});
 })
 
 app.post("/signin", async (req, res) => {
     let user = await findUser(req.body.email, req.body.password);
     console.log(user);
     if(user === -1){
-        res.render("sign-page/signin/signin", {errorMessage: "Mot de passe incorrect"});
+        return res.render("sign-page/signin/signin", {errorMessage: "Mot de passe incorrect", successMessage: undefined});
     }
     else if(user === -2){
-        res.render("sign-page/signin/signin", {errorMessage: "L'e-mail n'est pas enregistré"});
+        return res.render("sign-page/signin/signin", {errorMessage: "L'e-mail n'est pas enregistré", successMessage: undefined});
     }
     else {
         req.session.user = {
@@ -232,18 +246,34 @@ app.post("/signin", async (req, res) => {
 
 app.get('/forgotPassword', (req, res) => {
     if(verif_connection(req, res)) return res.redirect("/dashboard");
-    res.render("sign-page/forgot-password/forgot-password", {errorMessage: undefined});
+    return res.render("sign-page/forgot-password/forgot-password", {errorMessage: undefined, successMessage: undefined});
 });
 
-app.post('/forgotPassword', (req, res) => {
-    if(findUser(req.body.email, undefined) === -1){
+app.post('/forgotPassword', async (req, res) => {
+    if(await findUser(req.body.email, undefined) === -1){
         console.log("Mettre en place la gestion d'envoi de mail");
     }
     else{
-        res.render("sign-page/forgot-password/forgot-password", {errorMessage: "L'e-mail n'est pas enregistré"});
+        return res.render("sign-page/forgot-password/forgot-password", {errorMessage: "L'e-mail n'est pas enregistré", successMessage: undefined});
     }
 });
 
+app.get('/newEvent', (req, res) => {
+    if(!verif_connection(req, res)) return res.redirect("/signin");
+    return res.render("new-event/newevent", {errorMessage: undefined, successMessage: undefined});
+});
+
+app.post('/newEvent', async (req, res) => {
+    const event = createEvent(req.session.user.email, req.body.nom_event, req.body.description, req.body.date_reunion, req.body.heure_deb, req.body.heure_fin, []);
+    console.log(event);
+    if(await findEvent(event)){
+        return res.render("new-event/newevent", {errorMessage: "Un évènement identique est déjà existant", successMessage: undefined});
+    }
+    else{
+        await createMeeting(event);
+        return res.render("new-event/newevent", {errorMessage: undefined, successMessage: "Évènement créé avec succès !"});
+    }
+})
 
 app.listen(PORT, () => {
     console.log(`Serveur démarré sur le port ${PORT}`);
