@@ -39,7 +39,7 @@
     </div>
 
     <div class="row d-flex justify-content-center p-1 mt-5">
-      <div class="col-md-6 col-lg-5 mb-4 mb-lg-0">
+      <div class="col-md-5 col-lg-5 mb-4 mb-lg-0">
         <div class="shadow rounded-4 h-100 p-4 d-flex align-items-center">
           <div>
             <h3>Réunion</h3>
@@ -50,7 +50,7 @@
       
       <div class="col-lg-1 d-none d-lg-block"></div>
       
-      <div id="calendar" class="col-md-6 col-lg-5">
+      <div id="calendar" class="col-md-7 col-lg-5">
         <div id="calendarBackground" class="shadow rounded-4 h-100 d-flex flex-column">
           <div class="p-3">
             <h3 id="month-name" class="text-center"></h3>
@@ -130,8 +130,17 @@
                           "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
 
       $('#month-name').append(`${monthNames[month]}`);
+
+      const calendarWidth = $('#calendar').width();
+
       weekDays.forEach(day=>{
-        $('#weekDays').append(`<th>${day}</th>`)
+        const shortDay = day.charAt(0); 
+        $('#weekDays').append(`
+          <th>
+            <span class="d-none d-md-inline">${day}</span>
+            <span class="d-inline d-md-none">${shortDay}</span>
+          </th>
+        `);
       });
 
       let date = 1;
@@ -152,8 +161,8 @@
             }
             $(td).click(function() {
               
-                $('.col-md-6.col-lg-5:first h3').text('Réunion du ' + $(this).text());
-                $('.col-md-6.col-lg-5:first .lead').text('Événements prévus le ' + $(this).text());
+                $('.col-md-5.col-lg-5:first h3').text('Réunion du ' + $(this).text());
+                $('.col-md-5.col-lg-5:first .lead').text('Événements prévus le ' + $(this).text());
             });
             date++;
           }
@@ -166,6 +175,7 @@
 
     displayEvent();
     renderCalendar(events);
+
   </script>
 </body>
 </html>
