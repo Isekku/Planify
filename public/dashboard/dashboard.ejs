@@ -86,7 +86,6 @@
       $.get("/api/invitations", function(data) {
         invitations = data;
         displayInvitations();
-        displayCalendar();
       }).fail(function(error) {
         console.error("Erreur lors du chargement des invitations:", error);
       });
@@ -105,7 +104,7 @@
     function accept(index){
       const invitId = invitations[index].id;
 
-      $.post("/api/invitaions/accept",{ id_reunion: invitId}, function(response) {
+      $.post("/api/invitations/accept",{ id_reunion: invitId }, function(response) {
         console.log("Invitation accepté avec succès");
         loadInvitations();
 

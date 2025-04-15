@@ -127,7 +127,7 @@ async function removeInvitation(invitation){
             'DELETE FROM invitation WHERE id_reunion = $1 and email_participant = $2',
             [invitation.id_reunion,invitation.email]
         );
-        console.log(`L'invitation:${invitation.id_reunion} pour l'utilisateur ${user.email} à été supprimée`);
+        console.log(`L'invitation:${invitation.id_reunion} pour l'utilisateur ${invitation.email} à été supprimée`);
     } catch(err){
         console.error("Erreur de suppression d'invitation: ",err);
         return [];
@@ -140,8 +140,12 @@ async function acceptInvitation(invitation) {
             'INSERT INTO participation (id_reunion,email_participant) VALUES ($1,$2)',
             [invitation.id_reunion,invitation.email_participant]
         );
-        console.log(`L'invitation:${invitation.id_reunion} pour l'utilisateur ${user.email} à été insérée comme participation`)
-        removeInvitation(invitation);
+        console.log(`L'invitation:${invitation.id_reunion} pour l'utilisateur ${invitation.email_participant} à été insérée comme participation`);
+        const invitationRemove = {
+            id_reunion: invitation.id_reunion,
+            email: invitation.email_participant  
+        };
+        removeInvitation(invitationRemove);
     }catch(err){
         console.error("Erreur lors de l'acceptation d'une invitation : ",err);
         return[];
