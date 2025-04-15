@@ -1,0 +1,23 @@
+#mainContainer{
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+}
+
+#topContainer, #bottomContainer{
+    flex: 1;
+    display: flex;
+}
+
+#formTitle{
+    text-align: center;
+    padding: 10px;
+}
+
+#formContainer{
+    padding: 20px;
+}
+
+.row {
+    margin: 0;
+}

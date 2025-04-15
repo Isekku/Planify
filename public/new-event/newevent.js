@@ -2,6 +2,7 @@ $(document).ready(function() {
     let dateReunion = $("#date_reunion");
     let heureDeb = $("#heure_deb");
     let heureFin = $("#heure_fin");
+    let description = $("#description");
 
     dateReunion.on("input", function() {
         let today = new Date().toISOString().split('T')[0];
@@ -39,4 +40,17 @@ $(document).ready(function() {
             this.setCustomValidity("");
         }
     });
+
+    description.on("input", function() {
+        let content = description.val();
+        console.log(content + "(je suis la quoi)");
+        console.log("il y'a un changement")
+        if(content.length > 200){
+            description.val(content.substring(0, 200));
+            description.css({"color" : "red"});
+        }
+        else {
+            description.css({"color" : "black"});
+        }
+    })
 });
