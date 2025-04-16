@@ -22,7 +22,7 @@
     <div id="propositions" class="row align-items-center justify-content-center">
       <div class="col-sm-12 col-md-10 col-lg-8"> 
         <div class="h-100"> 
-          <div id="texteCarrousel" class="carousel slide" data-bs-ride="carousel">
+          <div id="texteCarrousel" class="carousel slide" data-bs-ride="carousel" data-bs-scroll="false">
             <div id="indicators" class="carousel-indicators"></div>
             <div id="movingPart" class="carousel-inner shadow rounded-5 h-100"></div>
             <button id="prevBtn" class="carousel-control-prev" type="button" data-bs-target="#texteCarrousel" data-bs-slide="prev" style="display: none;">
@@ -38,10 +38,10 @@
 
     <div class="row d-flex justify-content-center p-1 mt-5">
       <div class="col-md-5 col-lg-5 mb-4 mb-lg-0">
-        <div class="shadow rounded-4 h-100 p-4 d-flex align-items-center">
+        <div id = "participations-viewer" class="shadow rounded-4 h-100 p-4 d-flex justify-content-center">
           <div>
-            <h3>Réunion</h3>
-            <p class="lead">...</p>
+            <h3 id="participation-title" class="p-3"></h3>
+            <div id="participationsCarousel" class="lead d-flex align-items-center w-100">Aucune réunions</div>
           </div>
         </div>
       </div>
@@ -66,17 +66,22 @@
 
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/dashboard/calendar-library.js"></script>
 
   <script>
+    // Variable globale pour la date
+    let date = new Date();
     
+    // Autres variables globales
     let invitations = [];
     let participations = [];
 
     function loadParticipations() {
       $.get("/api/participations", function(data) {
-       participations = data;
+        participations = data;
         displayCalendar(); 
-        }).fail(function(error) {
+        displayParticipationsViewer();
+      }).fail(function(error) {
         console.error("Erreur lors du chargement des participations:", error);
       });
     }
@@ -90,29 +95,46 @@
       });
     }
 
-    function decline(index){
+    function decline(index) {
       const invitId = invitations[index].id;
 
       $.post("/api/invitations/decline", { id_reunion: invitId }, function(response) {
         console.log("Invitation déclinée avec succès");
         loadInvitations();
       });
-      
     }
 
-    function accept(index){
+    function accept(index) {
       const invitId = invitations[index].id;
-
-      $.post("/api/invitations/accept",{ id_reunion: invitId }, function(response) {
+    
+      $.post("/api/invitations/accept", { id_reunion: invitId }, function(response) {
         console.log("Invitation accepté avec succès");
         loadInvitations();
-
+        loadParticipations();
       });
     }
-    
+
+    function displayCalendar() {
+      CalendarLib.createCalendar(date, function(clickedDay) {
+        if(clickedDay === date.getDate()) {
+          displayParticipationsViewer();
+        } else {
+          updateParticipationsViewer(clickedDay);
+        }
+      });
+
+      CalendarLib.addReunionsToCalendar(participations, date.getMonth());
+    }
+
+    function getParticipationsForDay(dayNumber) {
+      //Utiliser la fonction de la bibliothèque
+      return CalendarLib.getReunionsForDay(dayNumber);
+    }
+
     function displayInvitations() {
       $('#indicators').empty();
       $('#movingPart').empty();
+      
       if (invitations.length > 0) {
         invitations.forEach((ev, index) => {
           
@@ -131,8 +153,8 @@
                   <p class="lead">${ev.description}</p>
                   <p class="lead" id="${participantsId}"></p> 
                 <div class="d-flex justify-content-center gap-3 mt-4">
-                  <button id="participer${index}" class="btn btn-success">Participer</button>
-                  <button id="decliner${index}" class="btn btn-danger">Décliner</button>
+                  <button id="participer${index}" type="button" class="btn btn-success" data-bs-scroll="false">Participer</button>
+                  <button id="decliner${index}" type="button" class="btn btn-danger" data-bs-scroll="false">Décliner</button>
                 </div>
               </div>
             </div>
@@ -146,21 +168,21 @@
             decline(index);
           });
 
-          if(ev.users.length<1){
+          if (ev.users.length < 1) {
             $(`#${participantsId}`).append(`<h3>Pas de participants</h3>`);
-          }
-          else{
+          } else {
             $(`#${participantsId}`).append(`<h3>Participants: </h3>`);
-            ev.users.forEach((user,userIndex) =>{
-              $(`#${participantsId}`).append(`${user.prenom} ${user.nom}${userIndex > ev.users.length-2 ? '' : ', '}`)
-            })
+            ev.users.forEach((user, userIndex) => {
+              $(`#${participantsId}`).append(`${user.prenom} ${user.nom}${userIndex > ev.users.length-2 ? '' : ', '}`);
+            });
           }
         });
 
         if (invitations.length > 1) {
           $('#prevBtn').show();
           $('#nextBtn').show();
-        }else{
+          $('#indicators').show();
+        } else {
           $('#prevBtn').hide();
           $('#nextBtn').hide();
           $('#indicators').hide();
@@ -170,73 +192,144 @@
       }
     }
 
-
-    function displayCalendar() {
-      const today = new Date();
-      const todayDay = today.getDate();
-      const year = today.getFullYear();
-      const month = today.getMonth();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const firstDay = new Date(year, month, 1).getDay();
-      const adjustedFirstDay = (firstDay === 0) ? 6 : firstDay - 1;
-      const weekDays = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
-      const monthNames = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", 
-                          "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
-
-      $('#month-name').append(`${monthNames[month]}`);
-
-      const calendarWidth = $('#calendar').width();
-
-      weekDays.forEach(day=>{
-        const shortDay = day.charAt(0); 
-        $('#weekDays').append(`
-          <th>
-            <span class="d-none d-md-inline">${day}</span>
-            <span class="d-inline d-md-none">${shortDay}</span>
-          </th>
-        `);
-      });
-
-      let date = 1;
-      const totalRows = Math.ceil((daysInMonth + adjustedFirstDay) / 7);
+    function displayParticipationsViewer() {
+      const today = date.getDate();
+      $('#participation-title').text("Aujourd'hui");
       
-      for (let row = 0; row < totalRows; row++) {
-        let tr = document.createElement('tr');
+      const reunions = getParticipationsForDay(today);
+      
+      $('#participationsCarousel').empty();
+      if (reunions.length > 0) {
+        $('#participationsCarousel').append(`
+        <div id="partCar" class="carousel slide" data-bs-ride="carousel" data-bs-scroll="false">
+            <div id="partIndicators" class="carousel-indicators"></div>
+            <div id="partMovingPart" class="carousel-inner h-100"></div>
+            <button id="partPrevBtn" class="carousel-control-prev" type="button" data-bs-target="#partCar" data-bs-slide="prev" style="display: none;">
+              <span class="carousel-control-prev-icon" aria-hidden="true" style="filter: invert(1);"></span>
+            </button>
+            <button id="partNextBtn" class="carousel-control-next" type="button" data-bs-target="#partCar" data-bs-slide="next" style="display: none;">
+              <span class="carousel-control-next-icon" aria-hidden="true" style="filter: invert(1);"></span>
+            </button>
+          </div>
+        `);
         
-        for (let col = 0; col < 7; col++) {
-          let td = document.createElement('td');
-        
-          if ((row === 0 && col < adjustedFirstDay) || (date > daysInMonth)) {
-            td.textContent = '';
+        reunions.forEach((reu, index) => {
+          const reunion = participations.find(participation => participation.id === reu);
+          const participantsId = `partParticipants-${index}`;
+          
+          $('#partMovingPart').append(`                  
+          <div id="partElem${index}"class="carousel-item h-100 ${index === 0 ? 'active' : ''}">
+            <div class="d-flex align-items-center justify-content-center h-100">
+              <div class="p-5">
+                <h2>${reunion.nom}</h2>
+                  <p class="lead">${reunion.description}</p>
+                  <p class="lead" id="${participantsId}"></p> 
+              </div>
+            </div>
+          </div>`);
+
+          $('#partIndicators').append(`
+            <button id="part-indicator-${index}" type="button" data-bs-target="#partCar" data-bs-slide-to="${index}" 
+            ${index === 0 ? 'class="active"' : ''} style="filter: invert(1);"></button>
+          `);
+          
+          if (reunion.users.length < 1) {
+            $(`#${participantsId}`).append(`<h3>Pas de participants</h3>`);
           } else {
-            td.textContent = date;
-            if(date===todayDay){
-              $(td).addClass("today");
-            }
-            $(td).click(function() {
-                
-                $('.col-md-5.col-lg-5:first h3').text('Réunion du ' + $(this).text());
-                $('.col-md-5.col-lg-5:first .lead').text('Événements prévus le ' + $(this).text());
+            $(`#${participantsId}`).append(`<h3>Participants: </h3>`);
+            reunion.users.forEach((user, userIndex) => {
+              $(`#${participantsId}`).append(`${user.prenom} ${user.nom}${userIndex > reunion.users.length-2 ? '' : ', '}`);
             });
-            date++;
           }
-          tr.appendChild(td);
-        }
+        });
         
-        $('#calendarDays').append(tr);
+        if (reunions.length > 1) {
+          $('#partPrevBtn').show();
+          $('#partNextBtn').show();
+          $('#partIndicators').show();
+        } else {
+          $('#partPrevBtn').hide();
+          $('#partNextBtn').hide();
+          $('#partIndicators').hide();
+        }
       }
     }
 
+    function updateParticipationsViewer(day) {
+      const month = date.getMonth();
+      const year = date.getFullYear();
+      
+      $('#participation-title').text('Le ' + day + " " + CalendarLib.monthNames[month] + " " + year);
+      
+      const reunions = getParticipationsForDay(day);
+      
+      $('#participationsCarousel').empty();
+      if (reunions.length > 0) {
+        $('#participationsCarousel').append(`
+        <div id="partCar" class="carousel slide" data-bs-ride="carousel" data-bs-scroll="false">
+            <div id="partIndicators" class="carousel-indicators"></div>
+            <div id="partMovingPart" class="carousel-inner h-100"></div>
+            <button id="partPrevBtn" class="carousel-control-prev" type="button" data-bs-target="#partCar" data-bs-slide="prev" style="display: none;">
+              <span class="carousel-control-prev-icon" aria-hidden="true" style="filter: invert(1);"></span>
+            </button>
+            <button id="partNextBtn" class="carousel-control-next" type="button" data-bs-target="#partCar" data-bs-slide="next" style="display: none;">
+              <span class="carousel-control-next-icon" aria-hidden="true" style="filter: invert(1);"></span>
+            </button>
+          </div>
+        `);
+        
+        reunions.forEach((reu, index) => {
+          const reunion = participations.find(participation => participation.id === reu);
+          const participantsId = `partParticipants-${index}`;
+          
+          $('#partMovingPart').append(`                  
+          <div id="partElem${index}"class="carousel-item h-100 ${index === 0 ? 'active' : ''}">
+            <div class="d-flex align-items-center justify-content-center h-100">
+              <div class="p-5">
+                <h2>${reunion.nom}</h2>
+                  <p class="lead">${reunion.description}</p>
+                  <p class="lead" id="${participantsId}"></p> 
+              </div>
+            </div>
+          </div>`);
+
+          $('#partIndicators').append(`
+            <button id="part-indicator-${index}" type="button" data-bs-target="#partCar" data-bs-slide-to="${index}" 
+            ${index === 0 ? 'class="active"' : ''} style="filter: invert(1);"></button>
+          `);
+          
+          if (reunion.users.length < 1) {
+            $(`#${participantsId}`).append(`<h3>Pas de participants</h3>`);
+          } else {
+            $(`#${participantsId}`).append(`<h3>Participants: </h3>`);
+            reunion.users.forEach((user, userIndex) => {
+              $(`#${participantsId}`).append(`${user.prenom} ${user.nom}${userIndex > reunion.users.length-2 ? '' : ', '}`);
+            });
+          }
+        });
+        
+        if (reunions.length > 1) {
+          $('#partPrevBtn').show();
+          $('#partNextBtn').show();
+          $('#partIndicators').show();
+        } else {
+          $('#partPrevBtn').hide();
+          $('#partNextBtn').hide();
+          $('#partIndicators').hide();
+        }
+      } else {
+        $('#participationsCarousel').append(`<p class="lead">Pas de réunion</p>`);
+      }
+    }
+
+    // Initialisation au chargement de la page
     $(document).ready(function() {
       loadInvitations();
-      displayCalendar();
-      console.log(invitations);
-
+      loadParticipations();
+      
+      // Rafraîchir les invitations toutes les 30 secondes
       setInterval(loadInvitations, 30000);
     });
-
-    
-
   </script>
 </body>
 </html>

@@ -249,6 +249,14 @@ app.post("/api/invitations/decline", async (req, res) => {
     }
 });
 
+app.get("/api/participations", async (req,res) => {
+    let result = await getUserMeetings(req.session.user.email);
+    for(let row of result){
+        row.users = await getMeetingUsers(row);
+    }
+    res.json(result);
+});
+
 app.get("/signup", (req, res) => {
     //if(verif_connection(req, res)) return res.redirect('/dashboard');
     res.render("sign-page/signup/signup", {errorMessage: undefined});
