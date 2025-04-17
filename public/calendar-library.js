@@ -35,6 +35,8 @@ const CalendarLib = {
      */
     createCalendar: function(reunions,dayClickCallback) {
       this.clearCalendar();
+      console.log("Dans calendrier:");
+      console.log(reunions);
       
       // Date actuelle 
       const today = new Date();
@@ -121,15 +123,18 @@ const CalendarLib = {
      * @param {Array} reunions - Liste des réunions
      */
     addReunionsToCalendar: function(reunions) {
+
+      console.log("Dans ajouter reu");
+      console.log(reunions);
       reunions.forEach(reunion => {
         const reunionDate = new Date(reunion.date);
-        
         
         if (this.displayMonth === reunionDate.getMonth() && this.displayYear === reunionDate.getFullYear()) {
           const dayCell = $(`#${reunionDate.getDate()}`);
           dayCell.addClass('has-event');
           
           let reunionIds = dayCell.attr('data-reunion-ids');
+          console.log("reu Id" +reunionIds);
           if (reunionIds) {
             reunionIds = JSON.parse(reunionIds);
             reunionIds.push(reunion.id);
