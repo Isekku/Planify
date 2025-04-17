@@ -12,14 +12,14 @@
   <body>
 
     <div id="mainContainer" class="container">
-        <div id="topContainer" class="row">
+        <div id="topContainer" class="row shadow rounded-4">
             <div class="col-12 col-sm-6 col-lg-6">
-                <div id="formContainer" class="shadow">
+                <div id="formContainer">
                     <h2 id="formTitle">Nouvelle réunion</h2>
                 
                     <form method="post">
                         <div class="form-floating input">
-                            <input name="nom_event" type="text" class="form-control" id="nom_event" placeholder="nom_event">
+                            <input name="nom_event" type="text" class="form-control" id="nom_event" placeholder="nom_event" required>
                             <label for="nom_event">Nom</label>
                         </div>
     
@@ -43,22 +43,24 @@
                             <label for="description">Description</label>  
                         </div>
     
-                        <button type="submit" class="w-100 btn p-3 btn-primary" id="submitButton">Créer l'évènements</button>
+                        <button type="button" class="w-100 btn p-3 btn-primary" id="submitButton">Créer l'évènements</button>
     
                     </form>
-    
-                    <% if (errorMessage) { %>
-                        <div id="errorPanel">
-                            <p class="panelMessage" id="errorMessage"><%= errorMessage %></p>
-                        </div>
-                    <% } else if (successMessage) {%>
-                        <div id="successPanel">
-                            <p class="panelMessage" id="successMessage"><%= successMessage %></p>
-                        </div>
-                    <% } %>
                 </div>
             </div>
-            <div class="col-12 col-sm-6 col-lg-6" style="background: lightgreen;">Invitations</div>
+            <div id="invitationContainer" class="col-12 col-sm-6 col-lg-6">
+                <h2 id="invitationTitle">Invitation</h2>
+
+                <div id="invitationControl">
+                    <div id="invitationTextArea">
+                        <input type="text" id="tagInput" class="tag-input" placeholder="Tapez et appuyez sur Entrée...">
+                    </div>
+                    <div id="autocompleteList" class="autocomplete-list"></div>
+                    <div id="addParticipant">
+                        <button type="button" class="w-100 btn p-3 btn-primary" id="addParticipantButton">Ajouter participant</button>
+                    </div>
+                </div>
+            </div>
         </div>
         <div id="bottomContainer" class="row">
             <div class="col-12 col-sm-6 col-lg-6" style="background: lightcoral;">Modification</div>
@@ -66,7 +68,7 @@
         </div>
     </div>      
     
-    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/new-event/newevent.js"></script>
   </body>

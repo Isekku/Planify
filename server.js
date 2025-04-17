@@ -43,6 +43,14 @@ function createEvent(organisateur,nom, description, date, heure_deb, heure_fin, 
     }
 }
 
+function capitalizeWords(str) {
+    return str
+      .split(' ')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  }
+  
+
 function verif_connection(req, res){
     if (!req.session.user) {
         return false;
@@ -93,6 +101,20 @@ async function insertUser(user){
     }
 }
 
+async function findUserWithLike(like, already= []){
+    try {
+        const result = await pool.query(
+            "SELECT * FROM utilisateur WHERE (nom LIKE $1 OR nom LIKE $2) OR (prenom LIKE $1 OR prenom LIKE $2) OR (email LIKE $1 OR email Like $2)",
+            [`${like}%`, `${capitalizeWords(like)}%`]
+        );
+        const filtered = result.rows.filter(user => !already.includes(user.email));
+        return filtered;
+    } catch(err) {
+        console.log("Erreur lors de la recherche utilisateur pour l'autocomplétion", err);
+        return [];
+    }
+}
+
 async function getUserMeetings(user){
     try {
         const result = await pool.query(
@@ -114,7 +136,7 @@ async function getMeetingUsers(meeting){
             [meeting.id]
         );
         return result.rows;
-    } catch(err) {
+    } catch(err) {
         console.error("Erreur de récupération des utilisateurs de la réunion :", err);
         return [];
     }
@@ -173,10 +195,10 @@ async function createMeeting(event){
 
         for(let user of event.users){
             await pool.query(
-                'INSERT INTO participation (id_reunion, email_participant) VALUES ($1, $2)',
+                'INSERT INTO invitation (id_reunion, email_participant) VALUES ($1, $2)',
                 [id, user]
             );
-            console.log(`Utilisateur ${user.email} inséré`);
+            console.log(`Utilisateur ${user} inséré`);
         }
         console.log("Meeting ajouté avec succès");
     } catch(err) {
@@ -272,6 +294,24 @@ app.post('/newEvent', async (req, res) => {
     else{
         await createMeeting(event);
         return res.render("new-event/newevent", {errorMessage: undefined, successMessage: "Évènement créé avec succès !"});
+    }
+})
+
+app.post('/newEvent/traitementInput', async (req, res) => {
+    const input = req.body.input;
+    const already = req.body.already;
+    res.json(await findUserWithLike(input, already));
+})
+
+app.post('/newEvent/traitementFormulaire', async (req, res) => {
+    const event = createEvent(req.session.user.email, req.body.nom_event, req.body.description, req.body.date_reunion, req.body.heure_deb, req.body.heure_fin, req.body.participant);
+    console.log(event);
+    if(await findEvent(event)){
+        return res.status(400).send("Un évènement identique est déjà existant");
+    }
+    else{
+        await createMeeting(event);
+        return res.send("Évènement créé avec succès !");
     }
 })
 

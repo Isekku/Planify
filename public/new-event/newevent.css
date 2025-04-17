@@ -1,3 +1,7 @@
+body{
+    height: initial !important;
+}
+
 #mainContainer{
     display: flex;
     flex-direction: column;
@@ -9,13 +13,91 @@
     display: flex;
 }
 
-#formTitle{
+#topContainer{
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+}
+
+h2 {
     text-align: center;
     padding: 10px;
 }
 
-#formContainer{
+#formContainer, #invitationContainer{
     padding: 20px;
+}
+
+#invitationContainer{
+    display: flex;
+    flex-direction: column;
+}
+
+#invitationControl{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+#invitationTextArea{
+    width: 100%;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    background-color: white;
+    cursor: text;
+    align-items: center;
+
+    display: flex;
+    flex-wrap: wrap;
+
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+#tagInput {
+    border: none;
+    outline: none;
+    flex-grow: 1;
+    min-width: 100px;
+    height: 40px;
+    padding: 0;
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+#autocompleteList {
+    border: 1px solid #ced4da;
+    display: flex;
+    flex-direction: column;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.elementList {
+    border: 2px solid #ced4da;
+    flex: 1;
+    width: 100%;
+    padding: 2px;
+    border-top: 0px;
+}
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    background-color: #c084fc;
+    border: 1px solid #6d28d9;
+    border-radius: 4px;
+    padding: 4px 8px;
+    height: 40px;
+    font-size: 0.875rem;
+    margin: 0;
+    line-height: 1;
+    cursor: default;
+}
+
+.tag-close {
+    margin-left: 10px;
+    cursor: pointer;
 }
 
 .row {
