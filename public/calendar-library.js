@@ -4,12 +4,20 @@
 * Bootstrap est necessaire
 * Pour utiliser le calendrier dans votre HTML/EJS, ajoutez ce bloc :
 * 
-* <div class="table">
-*   <table class="table table-bordered text-center">
-*     <thead><tr id="weekDays"></tr></thead>
-*     <tbody id="calendarDays"></tbody>
-*   </table>
-* </div>
+      <div id="calendar" class="col-md-7 col-lg-5">
+        <div id="calendarBackground" class="shadow rounded-4 h-100 d-flex flex-column">
+          <div class="p-3">
+            <h3 id="month-name" class="text-center"></h3>
+          </div>
+
+          <div class="table">
+            <table class="table table-bordered text-center">
+              <thead><tr id="weekDays"></tr></thead>
+              <tbody id="calendarDays"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
 *
 */
 const CalendarLib = {
