@@ -115,16 +115,25 @@
     }
 
     function displayCalendar() {
-      CalendarLib.createCalendar(date, function(clickedDay) {
-        if(clickedDay === date.getDate()) {
-          displayParticipationsViewer();
-        } else {
-          updateParticipationsViewer(clickedDay);
-        }
-      });
+      CalendarLib.createCalendar(participations,onDayClick);
+  }
 
-      CalendarLib.addReunionsToCalendar(participations, date.getMonth());
-    }
+function onDayClick(day) {
+  const displayMonth = CalendarLib.getCurrentMonth();
+  const displayYear = CalendarLib.getCurrentYear();
+  const year = CalendarLib.getCurrentYear();
+  
+  const isCurrentMonth = (displayMonth === date.getMonth() && displayYear === date.getFullYear());
+  
+  if (isCurrentMonth && day === date.getDate()) {
+    $('#participation-title').text("Aujourd'hui");
+  } else {
+    $('#participation-title').text('Le ' + day + " " + CalendarLib.monthNames[displayMonth] + " " + year);
+    
+  }
+  
+  updateParticipationsViewer(day);
+}
 
     function getParticipationsForDay(dayNumber) {
       //Utiliser la fonction de la bibliothèque
@@ -259,7 +268,7 @@
       const month = date.getMonth();
       const year = date.getFullYear();
       
-      $('#participation-title').text('Le ' + day + " " + CalendarLib.monthNames[month] + " " + year);
+      
       
       const reunions = getParticipationsForDay(day);
       

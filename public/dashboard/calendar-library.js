@@ -2,12 +2,16 @@
  * Bibliothèque de fonctions pour gérer un calendrier
  */
 const CalendarLib = {
-    // Tableaux pour les noms des jours et des mois
     weekDays: ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"],
     monthNames: ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", 
                  "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"],
     
- 
+    displayMonth: new Date().getMonth(),
+    displayYear: new Date().getFullYear(),
+    
+    /**
+     * Nettoie le calendrier
+     */
     clearCalendar: function() {
       $('#month-name').empty();
       $('#weekDays').empty();
@@ -15,25 +19,45 @@ const CalendarLib = {
     },
     
     /**
-     * Crée un calendrier pour la date fournie
-     * @param {Date} currentDate - Date actuelle
+     * Crée un calendrier 
+     * @param {Array} reunions - Liste des réunions
      * @param {Function} dayClickCallback - Fonction à exécuter lors du clic sur un jour
      */
-    createCalendar: function(currentDate, dayClickCallback) {
+    createCalendar: function(reunions,dayClickCallback) {
       this.clearCalendar();
       
-      const todayDay = currentDate.getDate();
-      const year = currentDate.getFullYear();
-      const month = currentDate.getMonth();
+      // Date actuelle 
+      const today = new Date();
+      const todayDay = today.getDate();
+      const todayMonth = today.getMonth();
+      const todayYear = today.getFullYear();
       
-
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const firstDay = new Date(year, month, 1).getDay();
+      
+      const daysInMonth = new Date(this.displayYear, this.displayMonth + 1, 0).getDate();
+      const firstDay = new Date(this.displayYear, this.displayMonth, 1).getDay();
       const adjustedFirstDay = (firstDay === 0) ? 6 : firstDay - 1; // Ajustement pour commencer par lundi
       
-      $('#month-name').text(this.monthNames[month]);
       
-      //Entête
+      $('#month-name').html(`
+        <div class="d-flex justify-content-between align-items-center">
+          <button id="prevMonth" class="btn btn-sm btn-outline-secondary">&lt;</button>
+          <span>${this.monthNames[this.displayMonth]}</span>
+          <button id="nextMonth" class="btn btn-sm btn-outline-secondary">&gt;</button>
+        </div>
+      `);
+
+      
+      $('#prevMonth').click(() => {
+        this.navigateMonth(-1);
+        this.createCalendar(reunions,dayClickCallback);
+      });
+      
+      $('#nextMonth').click(() => {
+        this.navigateMonth(1);
+        this.createCalendar(reunions,dayClickCallback);
+      });
+      
+      // Entête des jours de la semaine
       this.weekDays.forEach(day => {
         const shortDay = day.charAt(0);
         $('#weekDays').append(`
@@ -44,7 +68,7 @@ const CalendarLib = {
         `);
       });
       
-      //Cellules des jours
+      // Cellules des jours
       let dayNum = 1;
       const totalRows = Math.ceil((daysInMonth + adjustedFirstDay) / 7);
       
@@ -60,11 +84,12 @@ const CalendarLib = {
             td.textContent = dayNum;
             td.id = dayNum;
             
-            if (dayNum === todayDay) {
+            
+            if (dayNum === todayDay && this.displayMonth === todayMonth && this.displayYear === todayYear) {
               $(td).addClass("today");
             }
             
-           
+        
             if (dayClickCallback) {
               $(td).click(function() {
                 dayClickCallback(Number($(this).text()));
@@ -78,18 +103,19 @@ const CalendarLib = {
         
         $('#calendarDays').append(tr);
       }
+      this.addReunionsToCalendar(reunions);
     },
     
     /**
      * Ajoute des réunions au calendrier
      * @param {Array} reunions - Liste des réunions
-     * @param {Number} month - Mois actuel (0-11)
      */
-    addReunionsToCalendar: function(reunions, month) {
+    addReunionsToCalendar: function(reunions) {
       reunions.forEach(reunion => {
         const reunionDate = new Date(reunion.date);
         
-        if (month === reunionDate.getMonth()) {
+        
+        if (this.displayMonth === reunionDate.getMonth() && this.displayYear === reunionDate.getFullYear()) {
           const dayCell = $(`#${reunionDate.getDate()}`);
           dayCell.addClass('has-event');
           
@@ -105,6 +131,23 @@ const CalendarLib = {
         }
       });
     },
+
+    /**
+     * Change le mois affiché
+     * @param {Number} direction - Direction (1 pour suivant, -1 pour précédent)
+     */
+    navigateMonth: function(direction) {
+        
+        this.displayMonth += direction;
+        
+        if (this.displayMonth > 11) {
+          this.displayMonth = 0;
+          this.displayYear++;
+        } else if (this.displayMonth < 0) {
+          this.displayMonth = 11;
+          this.displayYear--;
+        }
+    },
     
     /**
      * Récupère les IDs des réunions pour un jour spécifique
@@ -119,5 +162,21 @@ const CalendarLib = {
         return JSON.parse(reunionIdsAttr);
       }
       return [];
+    },
+    
+    /**
+     * Récupère le mois actuellement affiché
+     * @returns {Number} Mois (0-11)
+     */
+    getCurrentMonth: function() {
+      return this.displayMonth;
+    },
+    
+    /**
+     * Récupère l'année actuellement affichée
+     * @returns {Number} Année
+     */
+    getCurrentYear: function() {
+      return this.displayYear;
     }
-  };
+};
