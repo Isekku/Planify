@@ -1,25 +1,4 @@
--- Créer la base de données planification_reunion si elle n'existe pas
-DO
-$$
-BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'planification_reunio') THEN
-        CREATE DATABASE planification_reunio;
-    END IF;
-END
-$$;
 
--- Connexion à la base de données planification_reunio
-\c planification_reunio;
-
--- Créer l'utilisateur server s'il n'existe pas
-DO
-$$
-BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'server') THEN
-        CREATE USER server WITH ENCRYPTED PASSWORD '0123456789';
-    END IF;
-END
-$$;
 
 -- Attribution des privilèges à l'utilisateur server pour la base de données
 GRANT ALL PRIVILEGES ON DATABASE planification_reunio TO server;

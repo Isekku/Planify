@@ -162,7 +162,7 @@ async function removeInvitation(invitation){
             'DELETE FROM invitation WHERE id_reunion = $1 and email_participant = $2',
             [invitation.id_reunion,invitation.email]
         );
-        console.log(`L'invitation:${invitation.id_reunion} pour l'utilisateur ${user.email} à été supprimée`);
+        console.log(`L'invitation:${invitation.id_reunion} pour l'utilisateur ${invitation.email} à été supprimée`);
     } catch(err){
         console.error("Erreur de suppression d'invitation: ",err);
         return [];
@@ -175,8 +175,12 @@ async function acceptInvitation(invitation) {
             'INSERT INTO participation (id_reunion,email_participant) VALUES ($1,$2)',
             [invitation.id_reunion,invitation.email_participant]
         );
-        console.log(`L'invitation:${invitation.id_reunion} pour l'utilisateur ${user.email} à été insérée comme participation`)
-        removeInvitation(invitation);
+        console.log(`L'invitation:${invitation.id_reunion} pour l'utilisateur ${invitation.email_participant} à été insérée comme participation`);
+        const invitationRemove = {
+            id_reunion: invitation.id_reunion,
+            email: invitation.email_participant  
+        };
+        removeInvitation(invitationRemove);
     }catch(err){
         console.error("Erreur lors de l'acceptation d'une invitation : ",err);
         return[];
@@ -211,17 +215,82 @@ app.get("/", (req, res) => {
     if(!verif_connection(req, res)) return res.redirect("/signin");
 })
 
+
 app.get("/dashboard", async (req, res) => {
-    if(!verif_connection(req, res)) return res.redirect("/signin");
+    // Vérifier si l'utilisateur est connecté
+    //if(!verif_connection(req, res)) return;
+    
+    
+    let result = await getUserInvitations(req.session.user.email);
+    for (let row of result) {
+        row.users = await getMeetingUsers(row);
+    }
+    
+    res.render("dashboard/dashboard", {
+        prenom: req.session.user.prenom,
+        nom: req.session.user.nom,
+        nombreEvent: result.length,
+        events: result
+    });
+});
+
+
+app.get("/api/invitations", async (req, res) => {
+    
+    //if(!verif_connection(req, res)) return;
     
     let result = await getUserInvitations(req.session.user.email);
     for(let row of result){
         row.users = await getMeetingUsers(row);
-        console.log(row);
     }
+    res.json(result);
+});
 
-    return res.render("dashboard/dashboard", {prenom: req.session.user.prenom, nom: req.session.user.nom, nombreEvent: result.length, events: result});
-})
+app.post("/api/invitations/accept", async (req, res) => {
+    if (!req.session.user) {
+        return res.status(401).json({ error: "Non authentifié" });
+    }
+    
+    try {
+        const invitation = {
+            id_reunion: req.body.id_reunion,
+            email_participant: req.session.user.email
+        };
+        
+        await acceptInvitation(invitation);
+        res.json({ success: true });
+    } catch (error) {
+        console.error("Erreur lors de l'acceptation de l'invitation:", error);
+        res.status(500).json({ error: "Erreur serveur" });
+    }
+});
+
+app.post("/api/invitations/decline", async (req, res) => {
+    if (!req.session.user) {
+        return res.status(401).json({ error: "Non authentifié" });
+    }
+    
+    try {
+        const invitation = {
+            id_reunion: req.body.id_reunion,
+            email: req.session.user.email
+        };
+        
+        await removeInvitation(invitation);
+        res.json({ success: true });
+    } catch (error) {
+        console.error("Erreur lors du refus de l'invitation:", error);
+        res.status(500).json({ error: "Erreur serveur" });
+    }
+});
+
+app.get("/api/participations", async (req,res) => {
+    let result = await getUserMeetings(req.session.user.email);
+    for(let row of result){
+        row.users = await getMeetingUsers(row);
+    }
+    res.json(result);
+});
 
 app.get("/signup", (req, res) => {
     if(verif_connection(req, res)) return res.redirect('/dashboard');
