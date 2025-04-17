@@ -107,3 +107,8 @@ table.table {
 .adjacent-month {
   opacity: 0.5;
 }
+
+#calendar-body{
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0,1fr)); 
+}

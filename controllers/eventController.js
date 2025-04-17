@@ -39,4 +39,9 @@ async function traitementFormulaire(req, res) {
     }
 }
 
-module.exports = { traitementInput, traitementFormulaire };
+async function traitementCalendar(req, res){
+    if(!req.session.user) res.redirect("/signin");
+    res.send(await getUserMeetings(req.session.user.email));
+}
+
+module.exports = { traitementInput, traitementFormulaire, traitementCalendar };

@@ -208,4 +208,4 @@ const CalendarLib = {
   }
 };
 
-module.exports = CalendarLib
+export default CalendarLib;
