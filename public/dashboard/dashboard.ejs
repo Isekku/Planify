@@ -70,6 +70,26 @@
     let invitations = [];
     let participations = [];
 
+    /**
+ * Convertit une heure au format "00:00:00" en format "00h00"
+ * @param {string} timeString - L'heure au format "00:00:00"
+ * @returns {string} L'heure au format "00h00"
+ */
+function convertToHourFormat(timeString) {
+  // Vérifier si le format d'entrée est valide
+  if (!/^\d{2}:\d{2}:\d{2}$/.test(timeString)) {
+    throw new Error("Format d'entrée invalide. Utilisez le format 00:00:00");
+  }
+  const [hours, minutes] = timeString.split(':');
+  return `${hours}h${minutes}`;
+}
+
+
+  function afficheDate(date){
+    const months = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+    return date.getDate() + " " + months[date.getMonth()] + " " + date.getFullYear()
+  }
+
 /**
  * Crée un carrousel pour afficher une liste de réunions
  * @param {Array} items - Liste des réunions à afficher
@@ -79,7 +99,7 @@
  * @param {Function} acceptFunction - Fonction pour accepter une invitation
  * @param {Function} declineFunction - Fonction pour décliner une invitation
  */
-    function createReunionCarousel(items, containerId, carouselId, withButtons, acceptFunction, declineFunction) {
+    function createReunionCarousel(items, containerId, carouselId, withButtons, acceptFunction, declineFunction,afficherDate) {
       $(`#${containerId}`).empty();
       
       if (!items || items.length === 0) {
@@ -100,7 +120,6 @@
         </div>
       `);
       
-      
       for (let index = 0; index < items.length; index++) {
         let item = items[index];
         
@@ -116,6 +135,24 @@
             <div class="d-flex align-items-center justify-content-center h-100">
               <div class="p-5">
                 <h2>${item.nom}</h2>
+
+                <div class="d-flex mb-3 mt-2 ms-1">
+                ${afficherDate ? `
+                  <div class="me-3 d-flex align-items-center">
+                    <i class="bi bi-calendar3 me-2" style="color: #6f42c1;"></i>
+                    <span class="lead mb-0">${afficheDate(new Date(item.date))}</span>
+                  </div>
+                  ` : ''}
+                <div class="d-flex align-items-center">
+                  <i class="bi bi-clock me-2" style="color: #6f42c1;"></i>
+                  <span class="lead mb-0">
+                    ${convertToHourFormat(item.heure_debut)}
+                    - 
+                    ${convertToHourFormat(item.heure_fin)}
+                  </span>
+                </div>
+              </div>
+
                 <p class="lead">${item.description}</p>
                 <p class="lead" id="${participantsId}"></p>`;
         
@@ -200,7 +237,7 @@
       }
       
       $('#propositions').show();
-      createReunionCarousel(invitations, 'invitationsContainer', 'invitCarousel', true, accept, decline);
+      createReunionCarousel(invitations, 'invitationsContainer', 'invitCarousel', true, accept, decline,true);
     }
 
     // Fonctions pour les participations
@@ -253,7 +290,7 @@ function displayParticipationsForDay(day) {
     }
   }
   
-  createReunionCarousel(reunionsForDay, 'participationsContainer', 'partCarousel', false, null, null);
+  createReunionCarousel(reunionsForDay, 'participationsContainer', 'partCarousel', false, null, null,false);
 }
 
 function displayParticipationsViewer() {
