@@ -1,6 +1,12 @@
 const { createEvent, findEvent, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting } = require('../models/event');
 const { createNewUser, findUser, findUserWithLike, insertUser, getUserMeetings, getUserInvitations } = require('../models/user');
 
+/**
+ * Méthode permettant l'affichage du dashboard
+ * 
+ * @param {import('express').Request} req  - L'objet de reqûete HTTP.
+ * @param {import('express').Response} res - L'objet de réponse HTTP.
+ */
 async function dashboard(req, res){
     if(!req.session.user) return res.redirect("/signin");
     
@@ -10,7 +16,7 @@ async function dashboard(req, res){
         row.users = await getMeetingUsers(row);
     }
     
-    res.render("dashboard/dashboard", {
+    return res.render("dashboard/dashboard", {
         prenom: req.session.user.prenom,
         nom: req.session.user.nom,
         nombreEvent: result.length,
@@ -18,6 +24,12 @@ async function dashboard(req, res){
     });
 }
 
+/**
+ * Méthode permettant de refuser une invitation.
+ * 
+ * @param {import('express').Request} req  - L'objet de reqûete HTTP.
+ * @param {import('express').Response} res - L'objet de réponse HTTP.
+ */
 async function decline(req, res){
     if (!req.session.user) {
         return res.status(401).json({ error: "Non authentifié" });
@@ -37,6 +49,12 @@ async function decline(req, res){
     }
 }
 
+/**
+ * Méthode permettant d'accepter une invitation.
+ * 
+ * @param {import('express').Request} req  - L'objet de reqûete HTTP.
+ * @param {import('express').Response} res - L'objet de réponse HTTP.
+ */
 async function accept(req, res){
     if (!req.session.user) {
         return res.status(401).json({ error: "Non authentifié" });

@@ -1,7 +1,9 @@
 $(document).ready(function() {
-    //Côté formulaire
+
+    /*                  Côté formulaire                 */
+
     let dateReunion = $("#date_reunion");
-    let heureDeb = $("#heure_deb")[0];
+    let heureDeb = $("#heure_deb")[0]; //Contraint d'utiliser le DOM sinon parfois l'heure ne voulait pas fonctionner.
     let heureFin = $("#heure_fin")[0];
     let description = $("#description");
 
@@ -42,8 +44,6 @@ $(document).ready(function() {
 
     description.on("input", function() {
         let content = description.val();
-        console.log(content + "(je suis la quoi)");
-        console.log("il y'a un changement")
         if(content.length > 200){
             description.val(content.substring(0, 200));
             description.css({"color" : "red"});
@@ -53,7 +53,7 @@ $(document).ready(function() {
         }
     })
 
-    //Côté Invitation : Partie 1
+    /*                  Côté Invitation : Partie 1                   */
 
     let participantList = [];
 
@@ -67,6 +67,10 @@ $(document).ready(function() {
         return regex.test(text);
     }
 
+    /**
+     * Fonction permettant de créer un tag qui sera afficher à côté de l'input des invitations.
+     * @param {string} text - Le texte que contiendra le tag.
+     */
     function createTag(text) {
         const tag = $("<div>").addClass("tag");
         const tagText = $("<span>").text(text);
@@ -76,7 +80,6 @@ $(document).ready(function() {
             e.stopPropagation();
             tag.remove();
             participantList = participantList.filter(p => p !== text);
-            console.log("Retiré ! : " + participantList);
         });
 
         tag.append(tagText).append(closeBtn);
@@ -84,14 +87,22 @@ $(document).ready(function() {
         tag.insertBefore(tagInput);
     }
 
-    function addElementInAutocomplete(input){
-        createTag(input);
-        participantList.push(input);
+    /**
+     * Fonction permettant d'ajouter l'utilisateur correspondant à l'entrée donné en argument dans la liste des participant et d'ajouter son tag avant l'input des invitations.
+     * @param {string} user_email - L'email du l'utilisateur correspondant.
+     */
+    function addElementInAutocomplete(user_email){
+        createTag(user_email);
+        participantList.push(user_email);
         tagInput.val("");
         autocompleteList.empty();
-        console.log("Ajouté : " + participantList);
     }
 
+
+    /**
+     * Fonction permettant d'ajouter les utilisateurs donné en argument dans le conteneur d'autocomplétion
+     * @param {string[]} users - Les utilisateurs qui seront ajoutés.
+     */
     function addUserInAutocomplete(users){
         for(let user of users){
             let userPanel = $(`<div class="elementList">${user.nom} ${user.prenom} (${user.email})</div>`)
@@ -134,11 +145,15 @@ $(document).ready(function() {
         }
     })
 
-    //Côté Formulaire + Invitation : Partie 2
+    /*                  Côté Formulaire + Invitation : Partie 2                 */
+
     let nomEvent = $("#nom_event");
     let submitButton = $("#submitButton");
 
 
+    /**
+     * Fonction permettant de remettre à zéro le formulaire
+     */
     function resetForm(){
         nomEvent.val("");
         dateReunion.val("");

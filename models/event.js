@@ -1,22 +1,39 @@
 const pool = require("../db/pool");
 
-function createEvent(organisateur,nom, description, date, heure_deb, heure_fin, users){
-    return {
-        email_organisateur: organisateur,
-        nom: nom,
-        description: description,
-        date: date,
-        heure_deb: heure_deb,
-        heure_fin: heure_fin,
-        users: users
+/**
+ * Classe permettant de créer une réunion sous une forme JSON
+ */
+class Meeting {
+    constructor(organisateur, nom, description, date, heure_deb, heure_fin, users) {
+      this.email_organisateur = organisateur;
+      this.nom = nom;
+      this.description = description;
+      this.date = date;
+      this.heure_deb = heure_deb;
+      this.heure_fin = heure_fin;
+      this.users = users;
+    }
+  
+    toString() {
+      return `${this.nom} organisé par ${this.email_organisateur} le ${this.date} de ${this.heure_deb} à ${this.heure_fin}`;
     }
 }
 
-async function findEvent(event){
+/**
+ * Fonction permettant de vérifier si la réunion donné en paramètre se trouve déjà dans la base de donnée
+ * @param {Meeting} - Évènement sous forme JSON 
+ * @returns true si l'évènement se trouve dans la base de donnée et false sinon. Retourne aussi [] en cas d'erreur sur la base de donnée et rien sinon.
+ */
+async function findMeeting(meeting){
     try {
         const result = await pool.query(
             'SELECT * FROM reunion WHERE email_organisateur = $1 AND nom = $2 AND date = $3 AND heure_debut = $4 AND heure_fin = $5 AND description = $6',
-            [event.email_organisateur, event.nom, event.date, event.heure_deb, event.heure_fin, event.description]
+            [   meeting.email_organisateur, 
+                meeting.nom, meeting.date, 
+                meeting.heure_deb, 
+                meeting.heure_fin, 
+                meeting.description
+            ]
         );
         if(result.rows.length > 0) return true;
         else return false;
@@ -26,6 +43,12 @@ async function findEvent(event){
     }
 }
 
+/**
+ * Méthode permettant de récupérer les utilisateurs d'une réunion donné en paramètre.
+ * @param {Meeting} meeting - Réunion sous format JSON 
+ * @returns Liste des utilisateurs de la réunion donné en paramètre.
+ * @returns [] en cas d'erreur sur la base de donnée et rien sinon.
+ */
 async function getMeetingUsers(meeting){
     try {
         const result = await pool.query(
@@ -39,11 +62,18 @@ async function getMeetingUsers(meeting){
     }
 }
 
+/**
+ * Méthode permettant de retirer une invitation donné en paramètre de la base de donnée
+ * @param {*} invitation - Invitation sous format JSON (Contenant l'id de la réunion et le mail du participant)
+ * @returns [] en cas d'erreur sur la base de donnée et rien sinon.
+ */
 async function removeInvitation(invitation){
     try{
         await pool.query(
             'DELETE FROM invitation WHERE id_reunion = $1 and email_participant = $2',
-            [invitation.id_reunion,invitation.email]
+            [   invitation.id_reunion,
+                invitation.email
+            ]
         );
         console.log(`L'invitation:${invitation.id_reunion} pour l'utilisateur ${invitation.email} à été supprimée`);
     } catch(err){
@@ -52,11 +82,18 @@ async function removeInvitation(invitation){
     }
 }
 
+/**
+ * Méthode permettant d'accepte l'invitation donné en paramètre dans la base de donnée.
+ * @param {*} invitation - Invitation sous format JSON (Contenant l'id de la réunion et le mail du participant)
+ * @returns [] en cas d'erreur sur la base de donnée et rien sinon.
+ */
 async function acceptInvitation(invitation) {
     try{
         await pool.query(
             'INSERT INTO participation (id_reunion,email_participant) VALUES ($1,$2)',
-            [invitation.id_reunion,invitation.email_participant]
+            [   invitation.id_reunion,
+                invitation.email_participant
+            ]
         );
         console.log(`L'invitation:${invitation.id_reunion} pour l'utilisateur ${invitation.email_participant} à été insérée comme participation`);
         const invitationRemove = {
@@ -70,18 +107,29 @@ async function acceptInvitation(invitation) {
     }
 }
 
-async function createMeeting(event){
+/**
+ * Méthode permettant de créer une réunion et de la mettre dans la base de donnée
+ * @param {Meeting} meeting - Une réunion sous format JSON
+ * @returns [] en cas d'erreur sur la base de donnée et rien sinon.
+ */
+async function createMeeting(meeting){
     try{
        const result = await pool.query(
             'INSERT INTO reunion (nom, email_organisateur, description, date, heure_debut, heure_fin) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id',
-            [event.nom, event.email_organisateur, event.description, event.date, event.heure_deb, event.heure_fin]
+            [   meeting.nom, 
+                meeting.email_organisateur, 
+                meeting.description, 
+                meeting.date, 
+                meeting.heure_deb, 
+                meeting.heure_fin
+            ]
         );
-        console.log(`Reunion ${event.nom} inséré`);
+        console.log(`Reunion ${meeting.nom} inséré`);
         
         const id = result.rows[0].id;
 
-        if(event.users != undefined){
-            for(let user of event.users){
+        if(meeting.users != undefined){
+            for(let user of meeting.users){
                 await pool.query(
                     'INSERT INTO invitation (id_reunion, email_participant) VALUES ($1, $2)',
                     [id, user]
@@ -96,4 +144,4 @@ async function createMeeting(event){
     }
 }
 
-module.exports = { createEvent, findEvent, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting };
+module.exports = { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting };

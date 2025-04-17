@@ -1,21 +1,44 @@
 const pool = require("../db/pool");
 
-function createNewUser(req){
-    return {
-        nom: req.body.nom,
-        prenom: req.body.prenom,
-        email: req.body.email,
-        password: req.body.password,
+/**
+ * Classe permettant de créer un utilisateur sous une forme JSON
+ */
+class User {
+    constructor(nom, prenom, email, password){
+        this.nom = nom;
+        this.prenom = prenom;
+        this.email = email;
+        this.password = password;
     }
 }
 
-function capitalizeWords(user) {
-    return user
+/**
+ * Fonction permettant de créer un nouvel utilisateur en fonction qu'une requête POST en HTTP
+ * @param {import('express').Request} req - L'objet de reqûete HTTP.
+ * @returns Un nouvel utilisateur sous forme JSON.
+ */
+function createNewUser(req){
+    return new User(req.body.nom, req.body.prenom, req.body.email, req.body.password)
+}
+
+/**
+ * Fonction permettant de mettre en majuscule chaque mot d'une phrase séparé par un espace
+ * @param {string} input - Une chaîne de caractère
+ * @returns La nouvelle chaîne de caractère avec les majuscules au bon endroit.
+ */
+function capitalizeWords(input) {
+    return input
       .split(' ')
       .map(word => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ');
 }
 
+/**
+ * Fonction permettant de retrouver un utilisateur dans une base de donnée.
+ * @param {string} email - Chaîne de caractère représentant le mail de l'utilisateur
+ * @param {string} password - Chaîne de caractère représentant le mot de passe
+ * @returns L'utilisateur sous format JSON si le mot de passe et l'email sont corrects, -1 si seul le mail est correct et -2 sinon.
+ */
 async function findUser(email, password){
     try {
         const result  = await pool.query('SELECT * FROM utilisateur');
@@ -32,6 +55,12 @@ async function findUser(email, password){
     }
 }
 
+/**
+ * Méthode permettant de rechercher un utilisateur dans la base de donnée pouvant correspondra à l'entrée donné en argument.
+ * @param {string} like - L'entrée pouvant correspondre à un ou plusieurs utilisateur(s)
+ * @param {string[]} already - Les utilisateurs n'étant pas concernés.
+ * @returns La liste des potentiels utilisateurs correspondant.
+ */
 async function findUserWithLike(like, already= []){
     try {
         const result = await pool.query(
@@ -46,6 +75,11 @@ async function findUserWithLike(like, already= []){
     }
 }
 
+/**
+ * Fonction permettant d'insérer un utilisateur à une base de donnée
+ * @param {User} user - Utilisateur sous format JSON.
+ * @returns [] en cas d'erreur sur la base de donnée et rien sinon.
+ */
 async function insertUser(user){
     try {
         await pool.query(
@@ -59,6 +93,11 @@ async function insertUser(user){
     }
 }
 
+/**
+ * Fonction permettant de récupérer les réunions où participe un utilisateur donné en argument.
+ * @param {User} user - Utilisateur sous format JSON.
+ * @returns La liste des réunions auquels l'utilisateur est participant. Retourne aussi [] en cas d'erreur sur la base de donnée.
+ */
 async function getUserMeetings(user){
     try {
         const result = await pool.query(
@@ -73,6 +112,11 @@ async function getUserMeetings(user){
     }
 }
 
+/**
+ * Fonction permettant de récupérer les invitation d'un utilisateur donné en argument.
+ * @param {User} user - Utilisateur sous format JSON.
+ * @returns La liste des réunions auquels l'utilisateur est invité. Retourne aussi [] en cas d'erreur sur la base de donnée.
+ */
 async function getUserInvitations(user){
     try {
         const result = await pool.query(

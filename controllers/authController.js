@@ -1,5 +1,12 @@
 const { createNewUser, findUser, findUserWithLike, insertUser, getUserMeetings, getUserInvitations } = require('../models/user');
 
+
+/**
+ * Méthode permettant de gérer l'inscription d'un utilisateur.
+ * 
+ * @param {import('express').Request} req  - L'objet de reqûete HTTP.
+ * @param {import('express').Response} res - L'objet de réponse HTTP.
+ */
 async function signup(req, res) {
     let user = await findUser(req.body.email, req.body.password);
     console.log(user);
@@ -13,6 +20,12 @@ async function signup(req, res) {
     }
 }
 
+/**
+ * Méthode permettant de gérer la connexion d'un utilisateur.
+ * 
+ * @param {import('express').Request} req  - L'objet de reqûete HTTP.
+ * @param {import('express').Response} res - L'objet de réponse HTTP.
+ */
 async function  signin(req, res) {
     let user = await findUser(req.body.email, req.body.password);
     console.log(user);
@@ -33,6 +46,13 @@ async function  signin(req, res) {
     }
 }
 
+
+/**
+ * Méthode permettant de gérer l'oubli du mot de passe d'un utilisateur.
+ * 
+ * @param {import('express').Request} req  - L'objet de reqûete HTTP.
+ * @param {import('express').Response} res - L'objet de réponse HTTP.
+ */
 async function forgotPassword(req, res){
     if(await findUser(req.body.email, undefined) === -1){
         console.log("Mettre en place la gestion d'envoi de mail");
