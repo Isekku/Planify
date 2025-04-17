@@ -1,4 +1,4 @@
-const { createEvent, findEvent, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting } = require('../models/event');
+const { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting } = require('../models/event');
 const { createNewUser, findUser, findUserWithLike, insertUser, getUserMeetings, getUserInvitations } = require('../models/user');
 
 /**

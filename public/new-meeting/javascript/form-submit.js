@@ -1,60 +1,11 @@
-$(document).ready(function() {
-
-    /*                  Côté formulaire                 */
-
+$(document).ready(function (){
     let dateReunion = $("#date_reunion");
     let heureDeb = $("#heure_deb")[0]; //Contraint d'utiliser le DOM sinon parfois l'heure ne voulait pas fonctionner.
     let heureFin = $("#heure_fin")[0];
     let description = $("#description");
 
-    dateReunion.on("input", function() {
-        let today = new Date().toISOString().split('T')[0];
-        if (this.value < today) {
-            this.setCustomValidity("La date de l'événement doit être supérieure ou égale à aujourd'hui.");
-        } else {
-            this.setCustomValidity("");
-        }
-    });
-
-    heureDeb.addEventListener("input", function() {
-        let startTime = heureDeb.value;
-        let endTime = heureFin.value;
-    
-        if (startTime >= endTime) {
-            heureDeb.setCustomValidity("L'heure de début doit être avant l'heure de fin.");
-            heureFin.setCustomValidity("L'heure de fin doit être après l'heure de début.");
-        } else {
-            heureDeb.setCustomValidity("");
-            heureFin.setCustomValidity("");
-        }
-    });
-    
-    heureFin.addEventListener("input", function() {
-        let startTime = heureDeb.value;
-        let endTime = heureFin.value;
-    
-        if (startTime >= endTime) {
-            heureDeb.setCustomValidity("L'heure de début doit être avant l'heure de fin.");
-            heureFin.setCustomValidity("L'heure de fin doit être après l'heure de début.");
-        } else {
-            heureDeb.setCustomValidity("");
-            heureFin.setCustomValidity("");
-        }
-    });
-
-    description.on("input", function() {
-        let content = description.val();
-        if(content.length > 200){
-            description.val(content.substring(0, 200));
-            description.css({"color" : "red"});
-        }
-        else {
-            description.css({"color" : "black"});
-        }
-    })
-
-    /*                  Côté Invitation : Partie 1                   */
-
+    let nomEvent = $("#nom_event");
+    let submitButton = $("#submitButton");
     let participantList = [];
 
     let addParticipantButton = $("#addParticipantButton");
@@ -120,7 +71,7 @@ $(document).ready(function() {
 
         else{
             $.ajax({
-                url: "/newEvent/traitementInput",
+                url: "/api/newMeeting/traitementInput",
                 type: "POST",
                 data: {input: this.value, already: participantList},
                 success: function(res){
@@ -144,12 +95,6 @@ $(document).ready(function() {
             if(isMail(input)) addElementInAutocomplete(input);
         }
     })
-
-    /*                  Côté Formulaire + Invitation : Partie 2                 */
-
-    let nomEvent = $("#nom_event");
-    let submitButton = $("#submitButton");
-
 
     /**
      * Fonction permettant de remettre à zéro le formulaire
@@ -178,7 +123,7 @@ $(document).ready(function() {
         }
 
         $.ajax({
-            url: "/newEvent/traitementFormulaire",
+            url: "/api/newMeeting/traitementFormulaire",
             type: "POST",
             data: {
                 nom_event: nomEvent.val(),
@@ -206,4 +151,4 @@ $(document).ready(function() {
             }
         })
     })
-});
+})

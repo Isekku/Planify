@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const {dashboard, decline, accept } = require('../controllers/dashboardController');
 const { createNewUser, findUser, findUserWithLike, insertUser, getUserMeetings, getUserInvitations } = require('../models/user');
-const { createEvent, findEvent, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting } = require('../models/event');
+const { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting } = require('../models/event');
 
 router.get("/dashboard", dashboard);
 

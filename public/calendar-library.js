@@ -207,3 +207,5 @@ const CalendarLib = {
     return this.displayYear;
   }
 };
+
+module.exports = CalendarLib

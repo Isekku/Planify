@@ -1,5 +1,5 @@
 const { createNewUser, findUser, findUserWithLike, insertUser, getUserMeetings, getUserInvitations } = require('../models/user');
-const { createEvent, findEvent, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting } = require('../models/event');
+const { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting } = require('../models/event');
 
 /**
  * Méthode gérant l'autocomplétion dans le formulaire des nouvelles réunions.
@@ -20,7 +20,7 @@ async function traitementInput(req, res){
  * @param {import('express').Response} res - L'objet de réponse HTTP.
  */
 async function traitementFormulaire(req, res) {
-    const event = createEvent(
+    const meeting = new Meeting(
         req.session.user.email,
         req.body.nom_event,
         req.body.description, 
@@ -29,12 +29,12 @@ async function traitementFormulaire(req, res) {
         req.body.heure_fin, 
         req.body.participant
     );
-    console.log(event);
-    if(await findEvent(event)){
+    console.log(meeting);
+    if(await findMeeting(meeting)){
         return res.status(400).send("Un évènement identique est déjà existant");
     }
     else{
-        await createMeeting(event);
+        await createMeeting(meeting);
         return res.send("Évènement créé avec succès !");
     }
 }
