@@ -73,6 +73,11 @@ h2 {
     overflow-y: auto;
 }
 
+#carouselExampleIndicators{
+    width: 100%;
+    height: 100%;
+}
+
 .elementList {
     border: 2px solid #ced4da;
     flex: 1;
@@ -102,4 +107,92 @@ h2 {
 
 .row {
     margin: 0;
+}
+
+.carousel-control-prev-icon, .carousel-control-next-icon{
+    filter: invert(1);
+}
+
+.carousel-item {
+    border: 2px solid black;
+    width: 100%;
+}
+
+.modification-arrow{
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#modificationPanel{
+    flex: 10;
+    display: flex;
+    flex-direction: column;
+}
+
+#modificationContainer{
+    display: flex;
+    margin-bottom: 10px;
+}
+
+#modificationContainer * {
+    border: 2px solid black;
+}
+
+#meetingTitlePanel{
+    flex: 3;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+}
+
+#meetingTitle{
+    margin: 0;
+    flex: 2;
+    text-align: center;
+}
+
+#participantMeeting{
+    flex: 10;
+}
+
+#modificationButton * {
+    flex: 2;
+    width: 70%;
+    height: 100%;
+}
+
+#modificationButton {
+    display: flex;
+    gap: 20px;
+}
+
+#modifyButton{
+    background-color: #8e2de2;
+}
+
+#deleteButton{
+    background-color: #ef4444;
+}
+
+#hourAndDatePanel{
+    display: flex;
+    flex-direction: row;
+}
+
+#hourAndDatePanel *{
+    flex: 1;
+    margin: 0;
+}
+
+.modForm {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modButton {
+    padding: 6px 20px;
+    font-size: 1rem;
 }

@@ -64,7 +64,30 @@
             </div>
         </div>
         <div id="bottomContainer" class="row">
-            <div id="modificationContainer" class="col-12 col-sm-6 col-lg-6 shadow rounded-4">Modification</div>
+            <div id="modificationContainer" class="col-12 col-sm-6 col-lg-6 shadow rounded-4">
+                <div id="modification-left-arrow" class="modification-arrow"> < </div>
+                <div id="modificationPanel">
+                    <div id="meetingTitlePanel">
+                        <h3 id="meetingTitle">Titre du meeting</h3>
+                        <div id="hourAndDatePanel">
+                            <p id="dateText"></p>
+                            <p id="hourText"></p>
+                        </div>
+                    </div>
+                    <div id="participantMeeting">Div ou se trouvera les participant</div>
+                    <div id="modificationButton">
+                        <form action="" method="get" class="modForm">
+                            <button type="submit" id="modifyButton" class="btn btn-primary modButton">Modifier</button>
+                        </form>
+
+                        <form action="" method="get" class="modForm">
+                            <button type="submit" id="deleteButton" class="btn btn-primary modButton">Supprimer</button>
+                        </form>
+                    </div>
+                </div>
+                <div id="modification-right-arrow" class="modification-arrow"> > </div>
+            </div>
+
             <div id="calendarContainer" class="col-12 col-sm-6 col-lg-6">
                 <div id="calendar">
                     <div id="calendarBackground" class="shadow rounded-4 h-100 d-flex flex-column">

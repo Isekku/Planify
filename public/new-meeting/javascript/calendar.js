@@ -2,6 +2,9 @@ import CalendarLib from "../../calendar-library.js";
 
 $(document).ready(function (){
     let organisateur = {};
+
+    
+
     $.ajax({
         url: "/api/newMeeting/displayCalendar",
         type: "POST",
