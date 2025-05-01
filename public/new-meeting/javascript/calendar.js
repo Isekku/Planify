@@ -1,6 +1,7 @@
 import CalendarLib from "../../calendar-library.js";
 
 $(document).ready(function (){
+
     let organisateur = {};
 
     let meetingTitle = $("#meetingTitle")
@@ -18,6 +19,8 @@ $(document).ready(function (){
     let reunions = undefined;
     let participantsMeeting = [];
     let current = 0;
+
+    let submitButton = $("#submitButton");
   
     //TODO : Mettre cette fonction dans un fichier à part car utilisé par dashboard et calendar.js
     function afficheDate(date){
@@ -38,19 +41,19 @@ $(document).ready(function (){
       
 
     function resetStyle(){
-        current = 0;
-        modificationLeftArrow.css("color", "grey");
-        modificationLeftArrow.on("click", () => {});
 
-        modificationRightArrow.css("color", "grey");
-        modificationRightArrow.on("click", () => {});
+        modificationLeftArrow.css({"color": "grey", "cursor": "initial"});
+        modificationLeftArrow.off();
+
+        modificationRightArrow.css({"color": "grey", "cursor": "initial"});
+        modificationRightArrow.off();
 
         modifyButton.css("background-color", "grey");
         deleteButton.css("background-color", "grey");
 
         meetingTitle.text("Aucune réunion selectionnée");
-        dateText.text("");
-        hourText.text("");
+        dateText.text("-");
+        hourText.text("-");
 
         participantPanel.empty();
     }
@@ -58,19 +61,30 @@ $(document).ready(function (){
     function arrowButtonClicked(isLeft){
         resetStyle();
 
+        console.log("Je suis là et maintenant je suis : " + current);
+
         meetingTitle.text(reunions[current].nom);
-        dateText.text(reunions[current].date);
-        hourText.text(convertToHourFormat(reunions[current].heure_debut) + "-" + convertToHourFormat(reunions[0].heure_fin));
+
+        let date = new Date(reunions[current].date);
+        dateText.text(afficheDate(date));
+        hourText.text(convertToHourFormat(reunions[current].heure_debut) + "-" + convertToHourFormat(reunions[current].heure_fin));
+
+        modifyButton.css("background-color", "#8e2de2");
+        modifyButton.on("click", modifyButtonClicked);
+
+        deleteButton.css("background-color", "#ef4444");
+        deleteButton.on("click", deleteButtonClicked);
+
         fillParticipant();
 
         if(isLeft){
             if(current === 0){
-                modificationLeftArrow.css("color", "grey");
-                modificationLeftArrow.on("click", () => {});
+                modificationLeftArrow.css({"color": "grey", "cursor": "initial"});
+                modificationLeftArrow.off();
 
-                modificationRightArrow.css("color", "black");
+                modificationRightArrow.css({"color": "black", "cursor": "pointer"});
                 modificationRightArrow.on("click", () => {
-                    current++;
+                    current += 1;
                     arrowButtonClicked(false);
                 });
             }
@@ -78,12 +92,12 @@ $(document).ready(function (){
 
         else{
             if(current === reunions.length-1){
-                modificationRightArrow.css("color", "grey");
-                modificationRightArrow.on("click", () => {});
+                modificationRightArrow.css({"color": "grey", "cursor": "initial"});
+                modificationRightArrow.off();
 
-                modificationLeftArrow.css("color", "black");
+                modificationLeftArrow.css({"color": "black", "cursor": "pointer"});
                 modificationLeftArrow.on("click", () => {
-                    current--;
+                    current -= 1;
                     arrowButtonClicked(true);
                 });
             }
@@ -177,6 +191,7 @@ $(document).ready(function (){
     }
 
     function fillParticipant(){
+        participantPanel.empty();
         let invitationsPending = [];
         let invitationsAccept = [];
 
@@ -210,8 +225,10 @@ $(document).ready(function (){
             deleteButton.on("click", deleteButtonClicked);
 
             if(reunions.length > 1){
+                modificationRightArrow.css({"color": "black", "cursor": "pointer"});
+
                 modificationRightArrow.on("click", () =>{
-                    current++;
+                    current += 1;
                     arrowButtonClicked(false);
                 })
             }
@@ -221,6 +238,8 @@ $(document).ready(function (){
     }
 
     function onDayClick(day){
+        resetStyle();
+        
         const displayMonth = CalendarLib.getCurrentMonth() + 1;
         const displayYear = CalendarLib.getCurrentYear();
 
@@ -230,18 +249,29 @@ $(document).ready(function (){
             data: {day: day, month: displayMonth, year: displayYear},
             success: function(res){
                 reunions = res;
+                current = 0;
                 modifyCarroussel();
             }
         })
     }
 
-    $.ajax({
-        url: "/api/newMeeting/displayCalendar",
-        type: "POST",
-        data: {},
-        success: function(res){
-            organisateur = res;
-            CalendarLib.createCalendar(organisateur, onDayClick);
-        }
+    function displayCalendar(){
+        $.ajax({
+            url: "/api/newMeeting/displayCalendar",
+            type: "POST",
+            data: {},
+            success: function(res){
+                organisateur = res;
+                CalendarLib.createCalendar(organisateur, onDayClick);
+            }
+        });
+    }
+
+    submitButton.on("click", () => {
+        console.log("j'ai cliqué sur ce vilain bouton");
+        displayCalendar();
     });
+
+    resetStyle();
+    displayCalendar();
 })

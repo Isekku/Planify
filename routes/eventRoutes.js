@@ -9,7 +9,7 @@ router.get("/newMeeting", (req, res) => {
 
 router.post("/api/newMeeting/traitementInput", traitementInput);
 
-router.post("/api/newEvent/traitementFormulaire", traitementFormulaire);
+router.post("/api/newMeeting/traitementFormulaire", traitementFormulaire);
 
 router.post("/api/newMeeting/displayCalendar", traitementCalendar);
 
