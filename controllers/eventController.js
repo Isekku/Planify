@@ -1,5 +1,5 @@
-const { createNewUser, findUser, findUserWithLike, insertUser, getUserMeetings, getUserInvitations } = require('../models/user');
-const { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting } = require('../models/event');
+const { createNewUser, findUser, findUserWithLike, insertUser, getUserMeetings, getUserInvitations, getUserMeetingsByDate } = require('../models/user');
+const { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting, getInvitationUsers, removeParticipation} = require('../models/event');
 
 /**
  * Méthode gérant l'autocomplétion dans le formulaire des nouvelles réunions.
@@ -29,7 +29,7 @@ async function traitementFormulaire(req, res) {
         req.body.heure_fin, 
         req.body.participant
     );
-    console.log(meeting);
+
     if(await findMeeting(meeting)){
         return res.status(400).send("Un évènement identique est déjà existant");
     }
@@ -44,4 +44,33 @@ async function traitementCalendar(req, res){
     res.send(await getUserMeetings(req.session.user.email));
 }
 
-module.exports = { traitementInput, traitementFormulaire, traitementCalendar };
+async function traitementModificationReunion(req, res){
+    if(!req.session.user) res.redirect("/signin");
+    let {day, month, year} = req.body;
+
+
+    if(month >= 1 && month <= 9) month = "0" + month;
+
+    res.send(await getUserMeetingsByDate(req.session.user.email, year + "-" + month + "-" + day));
+}
+
+async function traitementRecuperationUtilisateur(req, res){
+    if(!req.session.user) res.redirect("/signin");
+    let meeting = req.body;
+
+
+    let invitationsAccept = await getMeetingUsers(meeting);
+
+    let invitationsPending = await getInvitationUsers(meeting);
+
+    res.send([invitationsPending, invitationsAccept]);
+}
+
+async function traitementSuppressionUtilisateur(req, res){
+    if(!req.session.user) res.redirect("/signin");
+    let {user, meeting} = req.body;
+
+    res.send(await removeParticipation(user, meeting))
+}
+
+module.exports = { traitementInput, traitementFormulaire, traitementCalendar, traitementModificationReunion, traitementRecuperationUtilisateur, traitementSuppressionUtilisateur };

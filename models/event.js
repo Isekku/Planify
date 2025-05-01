@@ -63,6 +63,25 @@ async function getMeetingUsers(meeting){
 }
 
 /**
+ * Méthode permettant de récupérer les utilisateurs invité à une réunion donné en paramètre.
+ * @param {Meeting} meeting - Réunion sous format JSON 
+ * @returns Liste des utilisateurs invité de la réunion donné en paramètre.
+ * @returns [] en cas d'erreur sur la base de donnée et rien sinon.
+ */
+async function getInvitationUsers(meeting){
+    try {
+        const result = await pool.query(
+            'SELECT utilisateur.* FROM utilisateur JOIN invitation ON email = email_participant WHERE id_reunion = $1',
+            [meeting.id]
+        );
+        return result.rows;
+    } catch(err) {
+        console.error("Erreur de récupération des utilisateurs de la réunion :", err);
+        return [];
+    }
+}
+
+/**
  * Méthode permettant de retirer une invitation donné en paramètre de la base de donnée
  * @param {*} invitation - Invitation sous format JSON (Contenant l'id de la réunion et le mail du participant)
  * @returns [] en cas d'erreur sur la base de donnée et rien sinon.
@@ -76,6 +95,29 @@ async function removeInvitation(invitation){
             ]
         );
         console.log(`L'invitation:${invitation.id_reunion} pour l'utilisateur ${invitation.email} à été supprimée`);
+    } catch(err){
+        console.error("Erreur de suppression d'invitation: ",err);
+        return [];
+    }
+}
+
+async function removeParticipation(user, meeting){
+    try{
+        await pool.query(
+            'DELETE FROM invitation WHERE id_reunion = $1 and email_participant = $2',
+            [   meeting.id,
+                user.email
+            ]
+        );
+        console.log(`L'invitation à l'évènement ${meeting.id} pour l'utilisateur ${user.email} à été supprimée`);
+
+        await pool.query(
+            'DELETE FROM participation WHERE id_reunion = $1 and email_participant = $2',
+            [   meeting.id,
+                user.email
+            ]
+        );
+        console.log(`La participation à l'évènement ${meeting.id} pour l'utilisateur ${user.email} à été supprimée`);
     } catch(err){
         console.error("Erreur de suppression d'invitation: ",err);
         return [];
@@ -144,4 +186,4 @@ async function createMeeting(meeting){
     }
 }
 
-module.exports = { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting };
+module.exports = { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting, getInvitationUsers, removeParticipation};

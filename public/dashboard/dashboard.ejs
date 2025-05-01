@@ -72,7 +72,8 @@
     let invitations = [];
     let participations = [];
 
-    /**
+  //TODO : Mettre cette fonction dans un fichier à part car utilisé par dashboard et calendar.js
+  /**
  * Convertit une heure au format "00:00:00" en format "00h00"
  * @param {string} timeString - L'heure au format "00:00:00"
  * @returns {string} L'heure au format "00h00"
@@ -86,7 +87,7 @@ function convertToHourFormat(timeString) {
   return `${hours}h${minutes}`;
 }
 
-
+  //TODO : Mettre cette fonction dans un fichier à part car utilisé par dashboard et calendar.js
   function afficheDate(date){
     const months = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
     return date.getDate() + " " + months[date.getMonth()] + " " + date.getFullYear()

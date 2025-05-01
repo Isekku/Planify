@@ -104,7 +104,19 @@ async function getUserMeetings(user){
             'SELECT reunion.* FROM reunion JOIN participation ON id = id_reunion WHERE email_participant = $1 ',
             [user]
         );
-        console.log(result.rows);
+        return result.rows;
+    } catch(err) {
+        console.error("Erreur de récupération des réunions utilisateur :", err);
+        return [];
+    }
+}
+
+async function getUserMeetingsByDate(user, date){
+    try {
+        const result = await pool.query(
+            'SELECT reunion.* FROM reunion JOIN participation ON id = id_reunion WHERE email_participant = $1 AND date = $2',
+            [user, date]
+        );
         return result.rows;
     } catch(err) {
         console.error("Erreur de récupération des réunions utilisateur :", err);
@@ -123,7 +135,6 @@ async function getUserInvitations(user){
             'SELECT reunion.* FROM reunion JOIN invitation ON id = id_reunion WHERE email_participant = $1 ',
             [user]
         );
-        console.log(result.rows);
         return result.rows;
     } catch(err) {
         console.error("Erreur de récupération des invitations utilisateur :", err);
@@ -131,4 +142,4 @@ async function getUserInvitations(user){
     }
 }
 
-module.exports = { createNewUser, findUser, findUserWithLike, insertUser, getUserMeetings, getUserInvitations };
+module.exports = { createNewUser, findUser, findUserWithLike, insertUser, getUserMeetings, getUserInvitations, getUserMeetingsByDate };

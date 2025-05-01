@@ -1,5 +1,5 @@
-const { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting } = require('../models/event');
-const { createNewUser, findUser, findUserWithLike, insertUser, getUserMeetings, getUserInvitations } = require('../models/user');
+const { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting, getInvitationUsers, removeParticipation} = require('../models/event');
+const { createNewUser, findUser, findUserWithLike, insertUser, getUserMeetings, getUserInvitations, getUserMeetingsByDate } = require('../models/user');
 
 /**
  * Méthode permettant l'affichage du dashboard
