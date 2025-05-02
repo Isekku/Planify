@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { traitementInput, traitementFormulaire, traitementCalendar, traitementModificationReunion, traitementRecuperationUtilisateur, traitementSuppressionUtilisateur } = require('../controllers/eventController');
+const { traitementInput, traitementFormulaire, traitementCalendar, traitementModificationReunion, traitementRecuperationUtilisateur, traitementSuppressionUtilisateur, traitementSuppressionReunion } = require('../controllers/eventController');
 
 router.get("/newMeeting", (req, res) => {
     if(!req.session.user) return res.redirect("/signin");
@@ -18,5 +18,7 @@ router.post("/api/newMeeting/getMeetingsByDate", traitementModificationReunion);
 router.post("/api/newMeeting/getMeetingsByDate/getUsersMeeting", traitementRecuperationUtilisateur);
 
 router.post("/api/newMeeting/getMeetingsByDate/deleteUser", traitementSuppressionUtilisateur);
+
+router.post("/api/newMeeting/deleteMeeting", traitementSuppressionReunion);
 
 module.exports = router;

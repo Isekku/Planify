@@ -186,4 +186,19 @@ async function createMeeting(meeting){
     }
 }
 
-module.exports = { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting, getInvitationUsers, removeParticipation};
+async function removeMeeting(meeting, user){
+    try{
+        await pool.query(
+            'DELETE FROM reunion WHERE id = $1 AND email_organisateur = $2',
+            [   meeting.id,
+                user
+            ]
+        );
+        console.log(`La réunions ${meeting.id} de l'utilisateur ${user} à été supprimée`);
+    } catch(err){
+        console.error("Erreur de suppression d'invitation: ",err);
+        return [];
+    }
+}
+
+module.exports = { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting, getInvitationUsers, removeParticipation, removeMeeting};

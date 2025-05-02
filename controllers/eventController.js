@@ -1,5 +1,5 @@
 const { createNewUser, findUser, findUserWithLike, insertUser, getUserMeetings, getUserInvitations, getOwnerMeetingsByDate, getOwnerMeetings } = require('../models/user');
-const { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting, getInvitationUsers, removeParticipation} = require('../models/event');
+const { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting, getInvitationUsers, removeParticipation, removeMeeting} = require('../models/event');
 
 /**
  * Méthode gérant l'autocomplétion dans le formulaire des nouvelles réunions.
@@ -76,4 +76,12 @@ async function traitementSuppressionUtilisateur(req, res){
     res.send(await removeParticipation(user, meeting))
 }
 
-module.exports = { traitementInput, traitementFormulaire, traitementCalendar, traitementModificationReunion, traitementRecuperationUtilisateur, traitementSuppressionUtilisateur };
+async function traitementSuppressionReunion(req, res){
+    if(!req.session.user) res.redirect("/signin");
+    let reunion = req.body;
+
+    await removeMeeting(reunion, req.session.user.email);
+    res.send();
+}
+
+module.exports = { traitementInput, traitementFormulaire, traitementCalendar, traitementModificationReunion, traitementRecuperationUtilisateur, traitementSuppressionUtilisateur, traitementSuppressionReunion };

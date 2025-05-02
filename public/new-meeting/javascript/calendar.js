@@ -12,7 +12,11 @@ $(document).ready(function (){
     let modificationRightArrow = $("#modification-right-arrow");
 
     let modifyButton = $("#modifyButton");
+
     let deleteButton = $("#deleteButton");
+    let overlay = $("#overlay");
+    let confirmButtonOverlay = $("#confirmButtonOverlay");
+    let closeOverlay = $("#closeOverlay");
 
     let participantPanel = $("#participantPanel");
 
@@ -54,6 +58,12 @@ $(document).ready(function (){
         meetingTitle.text("Aucune réunion selectionnée");
         dateText.text("-");
         hourText.text("-");
+
+        deleteButton.off();
+        confirmButtonOverlay.off();
+        closeOverlay.off();
+
+        modifyButton.off();
 
         participantPanel.empty();
     }
@@ -113,8 +123,27 @@ $(document).ready(function (){
     function deleteButtonClicked(e){
         e.preventDefault();
 
-        //Mettre une fenêtre avec êtes vous sur de supprimer l'évènement.
-        //Si oui, alors supprimer l'évènement dans la base de donnée et sinon bah rien faire
+        overlay.css("display", "flex");
+
+        confirmButtonOverlay.on("click", () => {
+            $.ajax({
+                url: "/api/newMeeting/deleteMeeting",
+                type: "POST",
+                data: reunions[current],
+                success: function(res){
+                    reunions = reunions.filter(reu => reu != reunions[current]);
+                    if(current > 0) current--;
+                    modifyCarroussel();
+
+                    overlay.css("display", "none");
+                }
+            })
+        })
+
+        closeOverlay = $("#closeOverlay");
+        closeOverlay.on("click", () => {
+            overlay.css("display", "none");
+        })
     }
 
     function createParticipantTag(invitationsPending, invitationsAccept){
@@ -209,9 +238,11 @@ $(document).ready(function (){
     }
 
     function modifyCarroussel(){
-        resetStyle();
+        if(reunions === undefined || reunions.length == 0) resetStyle();
+        else {
+            modificationLeftArrow.css({"color": "grey", "cursor": "initial"});
+            modificationLeftArrow.off();
 
-        if(reunions != undefined && reunions.length > 0){
             meetingTitle.text(reunions[0].nom);
 
             let date = new Date(reunions[0].date);
@@ -222,15 +253,25 @@ $(document).ready(function (){
             modifyButton.on("click", modifyButtonClicked);
 
             deleteButton.css("background-color", "#ef4444");
-            deleteButton.on("click", deleteButtonClicked);
+            deleteButton.one("click", deleteButtonClicked);
+
+            modificationLeftArrow
 
             if(reunions.length > 1){
                 modificationRightArrow.css({"color": "black", "cursor": "pointer"});
 
-                modificationRightArrow.on("click", () =>{
+                modificationRightArrow.on("click", () => {
                     current += 1;
                     arrowButtonClicked(false);
                 })
+            }
+
+            else{
+                modificationRightArrow.css({"color": "grey", "cursor": "initial"});
+                modificationRightArrow.off();
+
+                modificationLeftArrow.css({"color": "grey", "cursor": "initial"});
+                modificationLeftArrow.off();
             }
 
             fillParticipant();
@@ -238,8 +279,9 @@ $(document).ready(function (){
     }
 
     function onDayClick(day){
-        resetStyle();
         
+        console.log("i'm heeeeeeeere");
+
         const displayMonth = CalendarLib.getCurrentMonth() + 1;
         const displayYear = CalendarLib.getCurrentYear();
 
@@ -250,6 +292,7 @@ $(document).ready(function (){
             success: function(res){
                 reunions = res;
                 current = 0;
+
                 modifyCarroussel();
             }
         })
