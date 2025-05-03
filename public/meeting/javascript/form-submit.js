@@ -72,7 +72,7 @@ $(document).ready(function (){
     }
 
     tagInput.on("input", function() {
-        if(this.value.length == 0) autocompleteList.empty();
+        if(this.value.length == 0 && false) autocompleteList.empty();
 
         else{
             $.ajax({
@@ -87,11 +87,36 @@ $(document).ready(function (){
         }
     });
 
+    tagInput.on("click", function(){
+        if(this.value.length == 0 && false) autocompleteList.empty();
+
+        else{
+            $.ajax({
+                url: "/api/newMeeting/traitementInput",
+                type: "POST",
+                data: {input: this.value, already: participantList},
+                success: function(res){
+                    autocompleteList.empty();
+                    addUserInAutocomplete(res);
+                }
+            })
+        }
+    })
+
     addParticipantButton.on("click", function (e) {
         e.preventDefault();
         let input = tagInput.val();
 
         if(isMail(input)) addElementInAutocomplete(input);
+        $.ajax({
+            url: "/api/newMeeting/traitementInput",
+            type: "POST",
+            data: {input: this.value, already: participantList},
+            success: function(res){
+                autocompleteList.empty();
+                addUserInAutocomplete(res);
+            }
+        })
     });
 
     tagInput.on("keydown", function(e) {

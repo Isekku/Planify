@@ -69,7 +69,7 @@ h2 {
 #autocompleteList {
     display: flex;
     flex-direction: column;
-    max-height: 150px;
+    max-height: 165px;
     overflow-y: auto;
 }
 
