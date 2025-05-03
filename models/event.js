@@ -93,14 +93,12 @@ async function getUserAlreadyInMeeting(id){
             [id]
         );
         let invitation = result1.rows.map(n => n.email_participant);
-        console.log("Voici invitation", invitation);
 
         const result2 = await pool.query(
             'SELECT email_participant FROM participation WHERE id_reunion = $1',
             [id]
         );
         let participation = result2.rows.map(n => n.email_participant);
-        console.log("Voici participation", participation);
 
         return invitation.concat(participation);
     } catch(err) {
