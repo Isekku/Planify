@@ -328,4 +328,5 @@ $(document).ready(function (){
 
     resetStyle();
     displayCalendar();
+    onDayClick(new Date().getDate());
 })
