@@ -62,6 +62,42 @@ async function getMeetingUsers(meeting){
     }
 }
 
+async function getMeetingById(id, user_email){
+    try {
+        const result = await pool.query(
+            'SELECT * FROM reunion WHERE id = $1 AND email_organisateur = $2',
+            [id, user_email]
+        );
+        return result.rows;
+    } catch(err) {
+        console.error("Erreur de récupération de la réunion :", err);
+        return [];
+    }
+}
+
+async function getUserAlreadyInMeeting(id){
+    try {
+        const result1 = await pool.query(
+            'SELECT email_participant FROM invitation WHERE id_reunion = $1',
+            [id]
+        );
+        let invitation = result1.rows.map(n => n.email_participant);
+        console.log("Voici invitation", invitation);
+
+        const result2 = await pool.query(
+            'SELECT email_participant FROM participation WHERE id_reunion = $1',
+            [id]
+        );
+        let participation = result2.rows.map(n => n.email_participant);
+        console.log("Voici participation", participation);
+
+        return invitation.concat(participation);
+    } catch(err) {
+        console.error("Erreur de récupération de la réunion :", err);
+        return [];
+    }
+}
+
 /**
  * Méthode permettant de récupérer les utilisateurs invité à une réunion donné en paramètre.
  * @param {Meeting} meeting - Réunion sous format JSON 
@@ -186,6 +222,35 @@ async function createMeeting(meeting){
     }
 }
 
+async function modifyMeeting(id, meeting){
+    try{
+        const result = await pool.query(
+             'UPDATE reunion SET nom = $1, description = $2, date = $3, heure_debut = $4, heure_fin = $5 WHERE id = $6',
+             [   meeting.nom, 
+                 meeting.description, 
+                 meeting.date, 
+                 meeting.heure_deb, 
+                 meeting.heure_fin,
+                 id
+             ]
+         );
+         console.log(`Reunion ${meeting.nom} modifié`);
+
+         if(meeting.users != undefined){
+            for(let user of meeting.users){
+                await pool.query(
+                    'INSERT INTO invitation (id_reunion, email_participant) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+                    [id, user]
+                );
+                console.log(`Utilisateur ${user} inséré`);
+            }
+        }
+     } catch(err) {
+         console.error("Erreur lors de l'insertion du meeting :", err);
+         return [];
+     }
+}
+
 async function removeMeeting(meeting, user){
     try{
         await pool.query(
@@ -201,4 +266,4 @@ async function removeMeeting(meeting, user){
     }
 }
 
-module.exports = { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting, getInvitationUsers, removeParticipation, removeMeeting};
+module.exports = { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting, getInvitationUsers, removeParticipation, removeMeeting, getMeetingById, getUserAlreadyInMeeting, modifyMeeting};

@@ -6,7 +6,14 @@ $(document).ready(function (){
 
     let nomEvent = $("#nom_event");
     let submitButton = $("#submitButton");
-    let participantList = [];
+    let submitModifyButton = $("#submitModifyButton");
+
+    let participantList = $('#meeting-data').data('already');
+    if(!participantList || participantList.length === 0) participantList = [];
+
+    let meeting = $('#meeting-data').data('meeting');
+
+    console.log("Voici participantList : ", participantList);
 
     let addParticipantButton = $("#addParticipantButton");
     let tagInput = $("#tagInput");
@@ -148,6 +155,35 @@ $(document).ready(function (){
                 $("#errorPanel").remove();
                 $("#successPanel").remove();
                 submitButton.after(errorPanel);
+            }
+        })
+    })
+
+    submitModifyButton.on("click", e => {
+        e.preventDefault();
+
+        $.ajax({
+            url: "/api/modifyEvent/applyModification",
+            type: "POST",
+            data: {
+                id: meeting.id,
+                nom_event: nomEvent.val(),
+                description: description.val(),
+                date_reunion: dateReunion.val(),
+                heure_deb: heureDeb.value,
+                heure_fin: heureFin.value,
+                participant: participantList},
+            success: function(res){
+                window.location.href = '/newMeeting';
+            },
+            error: function(res){
+                let errorPanel = $(
+                    `<div id="errorPanel">
+                        <p class="panelMessage" id="successMessage">${res}</p>
+                    </div>`);
+                $("#errorPanel").remove();
+                $("#successPanel").remove();
+                submitModifyButton.after(errorPanel);
             }
         })
     })

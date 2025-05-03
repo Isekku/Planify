@@ -55,7 +55,7 @@ $(document).ready(function (){
         modifyButton.css("background-color", "grey");
         deleteButton.css("background-color", "grey");
 
-        meetingTitle.text("Aucune réunion selectionnée");
+        meetingTitle.text("-");
         dateText.text("-");
         hourText.text("-");
 
@@ -69,7 +69,6 @@ $(document).ready(function (){
     }
 
     function arrowButtonClicked(isLeft){
-        resetStyle();
 
         console.log("Je suis là et maintenant je suis : " + current);
 
@@ -86,38 +85,54 @@ $(document).ready(function (){
         deleteButton.on("click", deleteButtonClicked);
 
         fillParticipant();
+        let length = reunions.length;
 
         if(isLeft){
             if(current === 0){
                 modificationLeftArrow.css({"color": "grey", "cursor": "initial"});
                 modificationLeftArrow.off();
+            }
 
+            if(length > 0){
+                modificationRightArrow.off();
                 modificationRightArrow.css({"color": "black", "cursor": "pointer"});
                 modificationRightArrow.on("click", () => {
-                    current += 1;
+                    current = (current + 1) % reunions.length;
                     arrowButtonClicked(false);
                 });
             }
         }
 
         else{
-            if(current === reunions.length-1){
+            if(current === length-1){
                 modificationRightArrow.css({"color": "grey", "cursor": "initial"});
                 modificationRightArrow.off();
-
-                modificationLeftArrow.css({"color": "black", "cursor": "pointer"});
-                modificationLeftArrow.on("click", () => {
-                    current -= 1;
-                    arrowButtonClicked(true);
-                });
             }
+
+            modificationLeftArrow.css({"color": "black", "cursor": "pointer"});
+            modificationLeftArrow.off();
+            modificationLeftArrow.on("click", () => {
+                current = (current - 1) % reunions.length;
+                arrowButtonClicked(true);
+            });
         }
     }
 
     function modifyButtonClicked(e){
         e.preventDefault();
 
-        //Faire que ça va dans une nouvelle page ou y'aura les modifications à faire
+        $.ajax({
+            url: '/api/newMeeting/get-redirect-url',
+            method: 'POST',
+            data: {id: reunions[current].id},
+            success: function (url) {
+                if(url){
+                    window.location.href = url;
+                } else {
+                    console.error('Aucune URL de redirection reçue');
+                }
+            }
+        });
     }
 
     function deleteButtonClicked(e){
@@ -132,7 +147,7 @@ $(document).ready(function (){
                 data: reunions[current],
                 success: function(res){
                     reunions = reunions.filter(reu => reu != reunions[current]);
-                    if(current > 0) current--;
+                    if(current > 0) current = (current - 1) % reunions.length;
                     modifyCarroussel();
 
                     overlay.css("display", "none");
@@ -261,7 +276,7 @@ $(document).ready(function (){
                 modificationRightArrow.css({"color": "black", "cursor": "pointer"});
 
                 modificationRightArrow.on("click", () => {
-                    current += 1;
+                    current = (current + 1) % reunions.length;
                     arrowButtonClicked(false);
                 })
             }
@@ -279,8 +294,8 @@ $(document).ready(function (){
     }
 
     function onDayClick(day){
-        
-        console.log("i'm heeeeeeeere");
+        current = 0;
+        resetStyle();
 
         const displayMonth = CalendarLib.getCurrentMonth() + 1;
         const displayYear = CalendarLib.getCurrentYear();
