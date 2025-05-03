@@ -1,4 +1,4 @@
-const { createNewUser, findUser, findUserWithLike, insertUser, getUserMeetings, getUserInvitations, getOwnerMeetingsByDate, getOwnerMeetings } = require('../models/user');
+const userMod = require('../models/user');
 
 
 /**
@@ -8,14 +8,14 @@ const { createNewUser, findUser, findUserWithLike, insertUser, getUserMeetings, 
  * @param {import('express').Response} res - L'objet de réponse HTTP.
  */
 async function signup(req, res) {
-    let user = await findUser(req.body.email, req.body.password);
+    let user = await userMod.findUser(req.body.email, req.body.password);
     console.log(user);
     if(user != -2){
         return res.render("sign-page/signup/signup", {errorMessage: "Compte déjà existant", successMessage: undefined});
     }
     else{
-        user = createNewUser(req);
-        await insertUser(user);
+        user = userMod.createNewUser(req);
+        await userMod.insertUser(user);
         return res.redirect("/dashboard")
     }
 }
@@ -27,7 +27,7 @@ async function signup(req, res) {
  * @param {import('express').Response} res - L'objet de réponse HTTP.
  */
 async function  signin(req, res) {
-    let user = await findUser(req.body.email, req.body.password);
+    let user = await userMod.findUser(req.body.email, req.body.password);
     console.log(user);
     if(user === -1){
         return res.render("sign-page/signin/signin", {errorMessage: "Mot de passe incorrect", successMessage: undefined});
@@ -54,7 +54,7 @@ async function  signin(req, res) {
  * @param {import('express').Response} res - L'objet de réponse HTTP.
  */
 async function forgotPassword(req, res){
-    if(await findUser(req.body.email, undefined) === -1){
+    if(await userMod.findUser(req.body.email, undefined) === -1){
         console.log("Mettre en place la gestion d'envoi de mail");
     }
     else{

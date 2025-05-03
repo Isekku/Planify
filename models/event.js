@@ -62,6 +62,12 @@ async function getMeetingUsers(meeting){
     }
 }
 
+/**
+ * Méthode permettant de récupérer une réunion par l'id donné en paramètre et l'organisateur de la réunion.
+ * @param {int} id - Identifiant de la réunion
+ * @param {string} user_email - Mail de l'organisateur
+ * @returns [] en cas d'erreur sur la base de donnée et rien sinon.
+ */
 async function getMeetingById(id, user_email){
     try {
         const result = await pool.query(
@@ -75,6 +81,11 @@ async function getMeetingById(id, user_email){
     }
 }
 
+/**
+ * Méthode permettant de récupérer les participants et les invités d'une réunions donné en paramètre
+ * @param {int} id - Identifiant de la réunion
+ * @returns [] en cas d'erreur sur la base de donnée et rien sinon.
+ */
 async function getUserAlreadyInMeeting(id){
     try {
         const result1 = await pool.query(
@@ -137,6 +148,12 @@ async function removeInvitation(invitation){
     }
 }
 
+/**
+ * Méthode permettant de supprimer un participant d'une réunion
+ * @param {user} - Utilisateur souhaitant être retiré.
+ * @param {Meeting} meeting - Réunion sous format JSON 
+ * @returns [] en cas d'erreur sur la base de donnée et rien sinon.
+ */
 async function removeParticipation(user, meeting){
     try{
         await pool.query(
@@ -222,6 +239,12 @@ async function createMeeting(meeting){
     }
 }
 
+/**
+ * Méthode permettant de modifié une réunion donné en argument
+ * @param {int} id - Identifiant de la réunion
+ * @param {Meeting} meeting - Nouvelles valeurs de la réunion sous format JSON
+ * @returns [] en cas d'erreur sur la base de donnée et rien sinon.
+ */
 async function modifyMeeting(id, meeting){
     try{
         const result = await pool.query(
@@ -251,15 +274,21 @@ async function modifyMeeting(id, meeting){
      }
 }
 
-async function removeMeeting(meeting, user){
+/**
+ * Méthode permettant de supprimer une réunions donné en paramètre.
+ * @param {Meeting} meeting - Réunion sous format JSON.
+ * @param user_email - Email de l'organisateur de la réunion.
+ * @returns [] en cas d'erreur sur la base de donnée et rien sinon.
+ */
+async function removeMeeting(meeting, user_email){
     try{
         await pool.query(
             'DELETE FROM reunion WHERE id = $1 AND email_organisateur = $2',
             [   meeting.id,
-                user
+                user_email
             ]
         );
-        console.log(`La réunions ${meeting.id} de l'utilisateur ${user} à été supprimée`);
+        console.log(`La réunions ${meeting.id} de l'utilisateur ${user_email} à été supprimée`);
     } catch(err){
         console.error("Erreur de suppression d'invitation: ",err);
         return [];

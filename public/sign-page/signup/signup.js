@@ -7,7 +7,6 @@ $(document).ready(function (){
     password.on("input", function(){
         if(this.value.length < 8) this.setCustomValidity("8 caractères minimum.");
         else this.setCustomValidity("");
-        console.log(password.val());
     })
 
     confirmPassword.on("input", function(){

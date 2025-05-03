@@ -1,5 +1,5 @@
-const { createNewUser, findUser, findUserWithLike, insertUser, getUserMeetings, getUserInvitations, getOwnerMeetingsByDate, getOwnerMeetings } = require('../models/user');
-const { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting, getInvitationUsers, removeParticipation, removeMeeting, getMeetingById, getUserAlreadyInMeeting, modifyMeeting} = require('../models/event');
+const userMod = require('../models/user');
+const eventMod = require('../models/event');
 
 /**
  * Méthode gérant l'autocomplétion dans le formulaire des nouvelles réunions.
@@ -10,7 +10,7 @@ const { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitatio
 async function traitementInput(req, res){
     const input = req.body.input;
     const already = req.body.already;
-    return res.json(await findUserWithLike(input, already));
+    return res.json(await userMod.findUserWithLike(input, already));
 }
 
 /**
@@ -20,8 +20,7 @@ async function traitementInput(req, res){
  * @param {import('express').Response} res - L'objet de réponse HTTP.
  */
 async function traitementFormulaire(req, res) {
-    console.log("On m'a appelé ?");
-    const meeting = new Meeting(
+    const meeting = new eventMod.Meeting(
         req.session.user.email,
         req.body.nom_event,
         req.body.description, 
@@ -31,20 +30,24 @@ async function traitementFormulaire(req, res) {
         req.body.participant
     );
 
-    if(await findMeeting(meeting)){
-        console.log("je suis dans ce cas");
+    if(await eventMod.findMeeting(meeting)){
         return res.status(400).send("Un évènement identique est déjà existant");
     }
     else{
-        await createMeeting(meeting);
-        console.log("je suis dans ce cas");
+        await eventMod.createMeeting(meeting);
         return res.send("Évènement créé avec succès !");
     }
 }
 
+/**
+ * Méthode permettant de gérer l'application de modification des réunions existantes.
+ * 
+ * @param {import('express').Request} req  - L'objet de reqûete HTTP.
+ * @param {import('express').Response} res - L'objet de réponse HTTP.
+ */
 async function traitementApplicationModificationReunion(req, res){
     const id = req.body.id;
-    const meeting = new Meeting(
+    const meeting = new eventMod.Meeting(
         req.session.user.email,
         req.body.nom_event,
         req.body.description, 
@@ -54,15 +57,27 @@ async function traitementApplicationModificationReunion(req, res){
         req.body.participant
     );
 
-    await modifyMeeting(id, meeting);
+    await eventMod.modifyMeeting(id, meeting);
     return res.send("Évènement modifié avec succès !");
 }
 
+/**
+ * Méthode permettant de gérer l'affichage du calendrier.
+ * 
+ * @param {import('express').Request} req  - L'objet de reqûete HTTP.
+ * @param {import('express').Response} res - L'objet de réponse HTTP.
+ */
 async function traitementCalendar(req, res){
     if(!req.session.user) res.redirect("/signin");
-    res.send(await getOwnerMeetings(req.session.user.email));
+    res.send(await userMod.getOwnerMeetings(req.session.user.email));
 }
 
+/**
+ * Méthode permettant de récupérer les réunions de l'utilisateurs actuel en fonction de la date donné.
+ * 
+ * @param {import('express').Request} req  - L'objet de reqûete HTTP.
+ * @param {import('express').Response} res - L'objet de réponse HTTP.
+ */
 async function traitementModificationReunion(req, res){
     if(!req.session.user) res.redirect("/signin");
     let {day, month, year} = req.body;
@@ -70,36 +85,60 @@ async function traitementModificationReunion(req, res){
 
     if(month >= 1 && month <= 9) month = "0" + month;
 
-    res.send(await getOwnerMeetingsByDate(req.session.user.email, year + "-" + month + "-" + day));
+    res.send(await userMod.getOwnerMeetingsByDate(req.session.user.email, year + "-" + month + "-" + day));
 }
 
+/**
+ * Méthode permettant de récupérer les utilisateurs d'une réunions donné.
+ * 
+ * @param {import('express').Request} req  - L'objet de reqûete HTTP.
+ * @param {import('express').Response} res - L'objet de réponse HTTP.
+ */
 async function traitementRecuperationUtilisateur(req, res){
     if(!req.session.user) res.redirect("/signin");
     let meeting = req.body;
 
 
-    let invitationsAccept = await getMeetingUsers(meeting);
+    let invitationsAccept = await eventMod.getMeetingUsers(meeting);
 
-    let invitationsPending = await getInvitationUsers(meeting);
+    let invitationsPending = await eventMod.getInvitationUsers(meeting);
 
     res.send([invitationsPending, invitationsAccept]);
 }
 
+/**
+ * Méthode permettant de gérer la suppression d'un utilisateurs dans une réunion donné.
+ * 
+ * @param {import('express').Request} req  - L'objet de reqûete HTTP.
+ * @param {import('express').Response} res - L'objet de réponse HTTP.
+ */
 async function traitementSuppressionUtilisateur(req, res){
     if(!req.session.user) res.redirect("/signin");
     let {user, meeting} = req.body;
 
-    res.send(await removeParticipation(user, meeting))
+    res.send(await eventMod.removeParticipation(user, meeting))
 }
 
+/**
+ * Méthode permettant de gérer la suppréssion d'une réunion donné en paramètre.
+ * 
+ * @param {import('express').Request} req  - L'objet de reqûete HTTP.
+ * @param {import('express').Response} res - L'objet de réponse HTTP.
+ */
 async function traitementSuppressionReunion(req, res){
     if(!req.session.user) res.redirect("/signin");
     let reunion = req.body;
 
-    await removeMeeting(reunion, req.session.user.email);
+    await eventMod.removeMeeting(reunion, req.session.user.email);
     res.send();
 }
 
+/**
+ * Méthode permettant de renvoyé l'URL spécifique à une réunion donné en paramètre.
+ * 
+ * @param {import('express').Request} req  - L'objet de reqûete HTTP.
+ * @param {import('express').Response} res - L'objet de réponse HTTP.
+ */
 function traitementURLRedirection(req, res){
     if(!req.session.user) res.redirect("/signin");
     let reunion_id = req.body.id;
@@ -109,20 +148,23 @@ function traitementURLRedirection(req, res){
     res.send(redirect_url);
 }
 
+/**
+ * Méthode permettant de récupéré la réunion, les participants et les invités donné en paramètre par GET.
+ * 
+ * @param {import('express').Request} req  - L'objet de reqûete HTTP.
+ * @param {import('express').Response} res - L'objet de réponse HTTP.
+ */
 async function traitementRecuperationReunion(req, res){
     if(!req.session.user) return res.redirect("/signin");
     let user_email = req.session.user.email;
-    let reunion = await getMeetingById(req.params.id, user_email);
-    let invite_participant = await getUserAlreadyInMeeting(req.params.id)
+    let reunion = await eventMod.getMeetingById(req.params.id, user_email);
+    let invite_participant = await eventMod.getUserAlreadyInMeeting(req.params.id)
 
     if(reunion.length != 1){
-        console.log("Quelqu'un essaye de pirater la base de donnée !");
         return res.redirect("/dashboard"); //TODO: CRÉER UNE PAGE D'ERREUR
     }
 
-    console.log(reunion);
-
-    res.render("modify-event/modify-event", {meeting: JSON.stringify(reunion[0]), already: JSON.stringify(invite_participant)});
+    res.render("meeting/modify-meeting/modify-meeting", {meeting: JSON.stringify(reunion[0]), already: JSON.stringify(invite_participant)});
 }
 
 module.exports = { traitementInput, traitementFormulaire, traitementCalendar, traitementModificationReunion, traitementRecuperationUtilisateur, traitementSuppressionUtilisateur, traitementSuppressionReunion, traitementURLRedirection, traitementRecuperationReunion, traitementApplicationModificationReunion };

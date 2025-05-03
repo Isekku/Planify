@@ -1,5 +1,5 @@
-const { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting, getInvitationUsers, removeParticipation, removeMeeting, getMeetingById, getUserAlreadyInMeeting, modifyMeeting} = require('../models/event');
-const { createNewUser, findUser, findUserWithLike, insertUser, getUserMeetings, getUserInvitations, getOwnerMeetingsByDate, getOwnerMeetings } = require('../models/user');
+const eventMod = require('../models/event');
+const userMod = require('../models/user');
 
 /**
  * Méthode permettant l'affichage du dashboard
@@ -11,9 +11,9 @@ async function dashboard(req, res){
     if(!req.session.user) return res.redirect("/signin");
     
     
-    let result = await getUserInvitations(req.session.user.email);
+    let result = await userMod.getUserInvitations(req.session.user.email);
     for (let row of result) {
-        row.users = await getMeetingUsers(row);
+        row.users = await eventMod.getMeetingUsers(row);
     }
     
     return res.render("dashboard/dashboard", {
@@ -41,7 +41,7 @@ async function decline(req, res){
             email: req.session.user.email
         };
         
-        await removeInvitation(invitation);
+        await eventMod.removeInvitation(invitation);
         res.json({ success: true });
     } catch (error) {
         console.error("Erreur lors du refus de l'invitation:", error);
@@ -66,7 +66,7 @@ async function accept(req, res){
             email_participant: req.session.user.email
         };
         
-        await acceptInvitation(invitation);
+        await eventMod.acceptInvitation(invitation);
         res.json({ success: true });
     } catch (error) {
         console.error("Erreur lors de l'acceptation de l'invitation:", error);

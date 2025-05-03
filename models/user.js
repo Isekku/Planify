@@ -111,6 +111,10 @@ async function getUserMeetings(user){
     }
 }
 
+/**
+ * Fonction permettant de récupérer les réunion d'un utilisateur donné en argument.
+ * @param {User} user_email - Email de l'organisateur.
+ */
 async function getOwnerMeetings(user){
     try {
         const result = await pool.query(
@@ -124,11 +128,16 @@ async function getOwnerMeetings(user){
     }
 }
 
-async function getOwnerMeetingsByDate(user, date){
+/**
+ * Fonction permettant de récupérer les réunion d'un utilisateur en fonction d'une date donné en argument.
+ * @param {User} user_email - Email de l'organisateur.
+ * @param {date} date - Date de la réunion
+ */
+async function getOwnerMeetingsByDate(user_email, date){
     try {
         const result = await pool.query(
             'SELECT reunion.* FROM reunion WHERE email_organisateur = $1 AND date = $2',
-            [user, date]
+            [user_email, date]
         );
         return result.rows;
     } catch(err) {

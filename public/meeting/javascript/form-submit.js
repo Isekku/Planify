@@ -13,8 +13,6 @@ $(document).ready(function (){
 
     let meeting = $('#meeting-data').data('meeting');
 
-    console.log("Voici participantList : ", participantList);
-
     let addParticipantButton = $("#addParticipantButton");
     let tagInput = $("#tagInput");
 

@@ -69,9 +69,6 @@ $(document).ready(function (){
     }
 
     function arrowButtonClicked(isLeft){
-
-        console.log("Je suis là et maintenant je suis : " + current);
-
         meetingTitle.text(reunions[current].nom);
 
         let date = new Date(reunions[current].date);
@@ -326,7 +323,6 @@ $(document).ready(function (){
     }
 
     submitButton.on("click", () => {
-        console.log("j'ai cliqué sur ce vilain bouton");
         displayCalendar();
     });
 
