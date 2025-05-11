@@ -11,7 +11,36 @@
     --danger: #ef4444;
     --shadow: 0 12px 30px rgba(112, 0, 255, 0.1);
   }
-  
+
+
+
+  /* Ajoutez ce CSS dans votre fichier dashboard.css */
+
+#ics {
+  padding: 2rem;
+  margin-bottom: 2rem;
+  border: 2px dashed #6f42c1;
+  border-radius: 1rem;
+  text-align: center;
+  transition: background-color 0.3s ease;
+  cursor: pointer;
+}
+
+#ics.highlight {
+  background-color: rgba(111, 66, 193, 0.1);
+}
+
+#ics p {
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
+  color: #6f42c1;
+}
+
+#ics input[type="file"] {
+  display: inline-block;
+}
+
+
   body.bg-color {
     background: var(--bg-light);
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;

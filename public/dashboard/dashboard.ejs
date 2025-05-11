@@ -57,8 +57,21 @@
           </div>
         </div>
       </div>
+  </div>
+
+
+<div class="row d-flex justify-content-center p-1 mt-5">
+  <div class="col-sm-10">
+    <div id="ics" class="d-flex flex-column justify-content-center align-items-center">
+      <p><i class="bi bi-calendar-plus me-2"></i>Déposez votre fichier .ics ici ou cliquez pour sélectionner</p>
+      <input name="file" type="file" accept=".ics">
     </div>
   </div>
+</div>
+
+
+
+</div>
 
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
@@ -70,7 +83,7 @@
     let invitations = [];
     let participations = [];
 
-    /**
+/**
  * Convertit une heure au format "00:00:00" en format "00h00"
  * @param {string} timeString - L'heure au format "00:00:00"
  * @returns {string} L'heure au format "00h00"
@@ -302,6 +315,33 @@ function displayParticipationsViewer() {
   displayParticipationsForDay(today);
 }
 
+function processICSFile(file) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const content = e.target.result;
+    // On envoie le contenue du ics au serv
+    uploadICSFile(content);
+  };
+  reader.readAsText(file);
+}
+
+function uploadICSFile(content) {
+  $.ajax({
+    url: '/api/upload-ics',
+    type: 'POST',
+    data: { icsContent: content },
+    success: function(response) {
+      alert('Fichier ICS importé avec succès!');
+      // Rafraîchir les données après l'import
+      loadParticipations();
+    },
+    error: function(error) {
+      console.error('Erreur lors de l\'import du fichier ICS:', error);
+      alert('Erreur lors de l\'import du fichier ICS. Veuillez réessayer.');
+    }
+  });
+}
+
     // Initialisation au chargement de la page
     $(document).ready(function() {
       loadInvitations();
@@ -309,6 +349,48 @@ function displayParticipationsViewer() {
       
       // Rafraîchir les invitations toutes les 30 secondes
       setInterval(loadInvitations, 30000);
+
+      const dropZone = $('#ics');
+      const fileInput = $('#ics input[type="file"]');
+
+  // Pour empecher le comportement par défaut pour les événements de drag and drop
+  ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+    dropZone.on(eventName, function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+  });
+
+  
+  dropZone.on('dragenter dragover', function() {
+    dropZone.addClass('highlight');
+  });
+
+  dropZone.on('dragleave drop', function() {
+    dropZone.removeClass('highlight');
+  });
+
+  // depot du ics
+  dropZone.on('drop', function(e) {
+    const files = e.originalEvent.dataTransfer.files;
+    if (files.length > 0) {
+      fileInput.prop('files', files);
+      fileInput.trigger('change');
+    }
+  });
+
+  // Traitement lorsqu'un fichier est sélectionné (via bouton ou drop)
+  fileInput.on('change', function() {
+    const file = this.files[0];
+    if (file) {
+      if (file.name.endsWith('.ics')) {
+        // Traitement du fichier ICS
+        processICSFile(file);
+      } else {
+        alert('Veuillez sélectionner un fichier .ics valide');
+      }
+    }
+  });
     });
   </script>
 </body>
