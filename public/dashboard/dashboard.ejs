@@ -103,116 +103,190 @@ function convertToHourFormat(timeString) {
     return date.getDate() + " " + months[date.getMonth()] + " " + date.getFullYear()
   }
 
-/**
- * Crée un carrousel pour afficher une liste de réunions
- * @param {Array} items - Liste des réunions à afficher
- * @param {string} containerId - ID du conteneur pour le carrousel
- * @param {string} carouselId - ID de base pour le carrousel
- * @param {boolean} withButtons - Inclure des boutons d'action (true/false)
- * @param {Function} acceptFunction - Fonction pour accepter une invitation
- * @param {Function} declineFunction - Fonction pour décliner une invitation
- */
-    function createReunionCarousel(items, containerId, carouselId, withButtons, acceptFunction, declineFunction,afficherDate) {
-      $(`#${containerId}`).empty();
-      
-      if (!items || items.length === 0) {
-        $(`#${containerId}`).append(`<p class="lead">Pas de réunion</p>`);
-        return;
-      }
-      
-      $(`#${containerId}`).append(`
-        <div id="${carouselId}" class="carousel slide" data-bs-ride="carousel" data-bs-scroll="false">
-          <div id="${carouselId}-indicators" class="carousel-indicators"></div>
-          <div id="${carouselId}-inner" class="carousel-inner h-100"></div>
-          <button class="carousel-control-prev" type="button" data-bs-target="#${carouselId}" data-bs-slide="prev" ${items.length <= 1 ? 'style="display: none;"' : ''}>
-            <span class="carousel-control-prev-icon" aria-hidden="true" style="filter: invert(1);"></span>
-          </button>
-          <button class="carousel-control-next" type="button" data-bs-target="#${carouselId}" data-bs-slide="next" ${items.length <= 1 ? 'style="display: none;"' : ''}>
-            <span class="carousel-control-next-icon" aria-hidden="true" style="filter: invert(1);"></span>
-          </button>
-        </div>
-      `);
-      
-      for (let index = 0; index < items.length; index++) {
-        let item = items[index];
-        
-        $(`#${carouselId}-indicators`).append(`
-          <button type="button" data-bs-target="#${carouselId}" data-bs-slide-to="${index}" 
-            ${index === 0 ? 'class="active"' : ''} style="filter: invert(1);" ${items.length <= 1 ? 'style="display: none;"' : ''}></button>
-        `);
-        
-        let participantsId = `${carouselId}-participants-${index}`;
-        
-        let itemHtml = `
-          <div class="carousel-item h-100 ${index === 0 ? 'active' : ''}">
-            <div class="d-flex align-items-center justify-content-center h-100">
-              <div class="p-5">
-                <h2>${item.nom}</h2>
+// Utilisez votre fonction existante mais ajoutez juste cette petite modification
+// pour les conflits à l'intérieur
 
-                <div class="d-flex mb-3 mt-2 ms-1">
-                ${afficherDate ? `
-                  <div class="me-3 d-flex align-items-center">
-                    <i class="bi bi-calendar3 me-2" style="color: #6f42c1;"></i>
-                    <span class="lead mb-0">${afficheDate(new Date(item.date))}</span>
-                  </div>
-                  ` : ''}
-                <div class="d-flex align-items-center">
-                  <i class="bi bi-clock me-2" style="color: #6f42c1;"></i>
-                  <span class="lead mb-0">
-                    ${convertToHourFormat(item.heure_debut)}
-                    - 
-                    ${convertToHourFormat(item.heure_fin)}
-                  </span>
-                </div>
-              </div>
+function createReunionCarousel(items, containerId, carouselId, withButtons, acceptFunction, declineFunction, afficherDate) {
+  $(`#${containerId}`).empty();
+  
+  if (!items || items.length === 0) {
+    $(`#${containerId}`).append(`<p class="lead">Pas de réunion</p>`);
+    return;
+  }
+  
+  $(`#${containerId}`).append(`
+    <div id="${carouselId}" class="carousel slide" data-bs-ride="carousel" data-bs-scroll="false">
+      <div id="${carouselId}-indicators" class="carousel-indicators"></div>
+      <div id="${carouselId}-inner" class="carousel-inner h-100"></div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#${carouselId}" data-bs-slide="prev" ${items.length <= 1 ? 'style="display: none;"' : ''}>
+        <span class="carousel-control-prev-icon" aria-hidden="true" style="filter: invert(1);"></span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#${carouselId}" data-bs-slide="next" ${items.length <= 1 ? 'style="display: none;"' : ''}>
+        <span class="carousel-control-next-icon" aria-hidden="true" style="filter: invert(1);"></span>
+      </button>
+    </div>
+  `);
+  
+  for (let index = 0; index < items.length; index++) {
+    let item = items[index];
+    
+    $(`#${carouselId}-indicators`).append(`
+      <button type="button" data-bs-target="#${carouselId}" data-bs-slide-to="${index}" 
+        ${index === 0 ? 'class="active"' : ''} style="filter: invert(1);" ${items.length <= 1 ? 'style="display: none;"' : ''}></button>
+    `);
+    
+    let participantsId = `${carouselId}-participants-${index}`;
+    
+    // Ajouter simplement un indicateur de conflit au titre si nécessaire
+    let conflictIndicator = item.hasConflict ? 
+      `<i class="bi bi-exclamation-circle conflict-icon"></i>` : '';
+    
+    let itemHtml = `
+      <div class="carousel-item h-100 ${index === 0 ? 'active' : ''}">
+        <div class="d-flex align-items-center justify-content-center h-100">
+          <div class="p-5">
+            <h2>${conflictIndicator}${item.nom}</h2>
 
-                <p class="lead">${item.description}</p>
-                <p class="lead" id="${participantsId}"></p>`;
-        
-        // Ajout des boutons si nécessaire
-        if (withButtons) {
-          itemHtml += `
-            <div class="d-flex justify-content-center gap-3 mt-4">
-              <button type="button" class="btn btn-success accept-btn" data-index="${index}" data-bs-scroll="false">Participer</button>
-              <button type="button" class="btn btn-danger decline-btn" data-index="${index}" data-bs-scroll="false">Décliner</button>
-            </div>`;
-        }
-        
-        itemHtml += `
+            <div class="d-flex mb-3 mt-2 ms-1">
+            ${afficherDate ? `
+              <div class="me-3 d-flex align-items-center">
+                <i class="bi bi-calendar3 me-2" style="color: #6f42c1;"></i>
+                <span class="lead mb-0">${afficheDate(new Date(item.date))}</span>
               </div>
+              ` : ''}
+            <div class="d-flex align-items-center">
+              <i class="bi bi-clock me-2" style="color: #6f42c1;"></i>
+              <span class="lead mb-0">
+                ${convertToHourFormat(item.heure_debut)}
+                - 
+                ${convertToHourFormat(item.heure_fin)}
+              </span>
             </div>
-          </div>`;
-        
-        $(`#${carouselId}-inner`).append(itemHtml);
-        
-        if (!item.users || item.users.length === 0) {
-          $(`#${participantsId}`).append(`<h3>Pas de participants</h3>`);
-        } else {
-          $(`#${participantsId}`).append(`<h3>Participants: </h3>`);
-          
-          for (let userIndex = 0; userIndex < item.users.length; userIndex++) {
-            let user = item.users[userIndex];
-            $(`#${participantsId}`).append(`${user.prenom} ${user.nom}${userIndex < item.users.length - 1 ? ', ' : ''}`);
-          }
-        }
+          </div>
+
+            <p class="lead">${item.description}</p>
+            <p class="lead" id="${participantsId}"></p>`;
+    
+    // Ajout des boutons
+    if (withButtons) {
+      // Ajouter un bouton de conflit seulement si nécessaire
+      let conflictBtn = '';
+      if (item.hasConflict) {
+        conflictBtn = `
+          <button type="button" class="btn btn-conflict" onclick="showConflictDetails(${item.id})">
+            Voir le conflit
+          </button>
+        `;
       }
       
-      if (withButtons) {
-        $(`#${containerId} .accept-btn`).click(function() {
-          let index = $(this).data('index');
-          acceptFunction(index);
-        });
-        
-        $(`#${containerId} .decline-btn`).click(function() {
-          let index = $(this).data('index');
-          declineFunction(index);
-        });
-      }
+      itemHtml += `
+        <div class="d-flex justify-content-center gap-3 mt-4">
+          ${conflictBtn}
+          <button type="button" class="btn btn-success accept-btn" data-index="${index}" data-bs-scroll="false">Participer</button>
+          <button type="button" class="btn btn-danger decline-btn" data-index="${index}" data-bs-scroll="false">Décliner</button>
+        </div>`;
+    }
+    
+    itemHtml += `
+          </div>
+        </div>
+      </div>`;
+    
+    $(`#${carouselId}-inner`).append(itemHtml);
+    
+    if (!item.users || item.users.length === 0) {
+      $(`#${participantsId}`).append(`<h3>Pas de participants</h3>`);
+    } else {
+      $(`#${participantsId}`).append(`<h3>Participants: </h3>`);
       
-      if (items.length <= 1) {
-        $(`#${carouselId}-indicators`).hide();
+      for (let userIndex = 0; userIndex < item.users.length; userIndex++) {
+        let user = item.users[userIndex];
+        $(`#${participantsId}`).append(`${user.prenom} ${user.nom}${userIndex < item.users.length - 1 ? ', ' : ''}`);
       }
     }
+  }
+  
+  if (withButtons) {
+    $(`#${containerId} .accept-btn`).click(function() {
+      let index = $(this).data('index');
+      acceptFunction(index);
+    });
+    
+    $(`#${containerId} .decline-btn`).click(function() {
+      let index = $(this).data('index');
+      declineFunction(index);
+    });
+  }
+  
+  if (items.length <= 1) {
+    $(`#${carouselId}-indicators`).hide();
+  }
+}
+
+// Une fonction simple pour afficher les détails des conflits
+function showConflictDetails(invitationId) {
+  $.get(`/api/invitations/${invitationId}/conflicts`, function(data) {
+    const conflicts = data.conflicts;
+    
+    // Créer un modal simple et optimisé pour mobile
+    let modalContent = `
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Conflit de calendrier</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">`;
+    
+    if (conflicts.length === 0) {
+      modalContent += '<p>Aucun conflit détecté.</p>';
+    } else {
+      modalContent += '<p>Cette réunion est en conflit avec:</p>';
+      modalContent += '<ul class="list-group">';
+      
+      conflicts.forEach(conflict => {
+        const startDate = new Date(conflict.start);
+        
+        const formattedDate = startDate.toLocaleString('fr-FR', {
+          day: '2-digit',
+          month: '2-digit',
+          hour: '2-digit', 
+          minute: '2-digit'
+        });
+        
+        modalContent += `<li class="list-group-item">
+          ${conflict.title}<br>
+          <small>${formattedDate}</small>
+        </li>`;
+      });
+      
+      modalContent += '</ul>';
+    }
+    
+    modalContent += `
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+        </div>
+      </div>`;
+    
+    // Créer le modal s'il n'existe pas
+    if (!$('#conflictModal').length) {
+      $('body').append(`
+        <div class="modal fade conflict-modal" id="conflictModal" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+          </div>
+        </div>
+      `);
+    }
+    
+    // Mettre à jour le contenu
+    $('#conflictModal .modal-dialog').html(modalContent);
+    
+    // Afficher le modal
+    const conflictModal = new bootstrap.Modal(document.getElementById('conflictModal'));
+    conflictModal.show();
+  });
+}
 
    
     function loadInvitations() {
