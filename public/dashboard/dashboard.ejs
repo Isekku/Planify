@@ -437,7 +437,7 @@ $.ajax({
   success: function(response) {
     alert('Fichier ICS importé avec succès!');
     // Rafraîchir les données après l'import
-    loadParticipations();
+    loadInvitations();
   },
   error: function(error) {
     console.error('Erreur lors de l\'import du fichier ICS:', error);
