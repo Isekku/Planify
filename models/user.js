@@ -164,4 +164,53 @@ async function getUserInvitations(user){
     }
 }
 
-module.exports = { createNewUser, findUser, findUserWithLike, insertUser, getUserMeetings, getUserInvitations, getOwnerMeetingsByDate, getOwnerMeetings };
+/**
+ * Fonction permettant de savoir si l'utilisateur donné en argument est bien invité.
+ * @param {User} user_email - Mail de l'utilisateur.
+ * @returns true si l'utilisateur est bien invité au meeting ou false sinon.
+ */
+async function isUserInInvitation(user_email, meetingID){
+    try {
+        const result = await pool.query(
+            'SELECT * FROM invitation WHERE id_reunion = $1 AND email_participant = $2',
+            [meetingID, user_email]
+        );
+        return result.rows.length == 1;
+    } catch(err){
+        console.error("Erreur lors de la récupération des invitations de l'utilisateur");
+        return [];
+    }
+}
+
+/**
+ * Fonction permettant de savoir si l'utilisateur donné en argument est bien participant.
+ * @param {User} user_email - Mail de l'utilisateur.
+ * @returns true si l'utilisateur est bien invité au meeting ou false sinon.
+ */
+async function isUserInParticipation(user_email, meetingID){
+    try {
+        const result = await pool.query(
+            'SELECT * FROM participation WHERE id_reunion = $1 AND email_participant = $2',
+            [meetingID, user_email]
+        );
+        return result.rows.length == 1;
+    } catch(err){
+        console.error("Erreur lors de la récupération des invitations de l'utilisateur");
+        return [];
+    }
+}
+
+async function isUserRegistered(user_email){
+    try {
+        const result = await pool.query(
+            'SELECT * FROM utilisateur WHERE user_email = $1',
+            [user_email]
+        );
+        return result.rows.length == 1;
+    } catch(err){
+        console.error("Erreur lors de la récupération de l'utilisateur", err);
+        return [];
+    }
+}
+
+module.exports = { createNewUser, findUser, findUserWithLike, insertUser, getUserMeetings, getUserInvitations, getOwnerMeetingsByDate, getOwnerMeetings, isUserInInvitation, isUserInParticipation, isUserRegistered };

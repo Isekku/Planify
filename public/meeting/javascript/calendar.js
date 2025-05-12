@@ -158,83 +158,75 @@ $(document).ready(function (){
         })
     }
 
-    function createParticipantTag(invitationsPending, invitationsAccept){
+    function createParticipantTag(invitationsPending, invitationsAccept, invitationNotRegisteredPending, invitationNotRegisteredAccept) {
         let participantsContainer = [];
         participantsMeeting = [];
-
-        for(let i = 0; i < invitationsPending.length; i++){
-            const participant = $(`<div class="participant" id="participant-pending-${i}">`);
-            const info = $('<p class="participant-info invitation-pending">');
-            const status = $('<p class="participant-status invitation-pending">');
+    
+        const appendParticipant = (participantData, statusText, cssClass, indexSuffix, i, isRegistered = true) => {
+            const participant = $(`<div class="participant" id="participant-${indexSuffix}-${i}">`);
+            const info = $(`<p class="participant-info ${cssClass}">`);
+            const status = $(`<p class="participant-status ${cssClass}">`);
             const deleteIcon = $('<i class="bi bi-x-square-fill delete-participant">');
-
-            info.text(`${invitationsPending[i].email} (${invitationsPending[i].prenom} ${invitationsPending[i].nom})`);
-            status.text('Invitation envoyé');
-
+    
+            let displayEmail = isRegistered ? `${participantData.email}` : `${participantData.email_participant}`;
+            let displayName = isRegistered ? ` (${participantData.prenom} ${participantData.nom})` : '';
+            info.text(`${displayEmail}${displayName}`);
+            status.text(statusText);
+    
             deleteIcon.on("click", () => {
                 participant.remove();
-                participantsMeeting.filter(user => user.email != invitationsPending[i].email);
-
+                const email = isRegistered ? participantData.email : participantData.email_participant;
+                participantsMeeting = participantsMeeting.filter(user => (user.email || user.email_participant) !== email);
+    
                 $.ajax({
                     url: "/api/newMeeting/getMeetingsByDate/deleteUser",
                     type: "POST",
-                    data: {user: invitationsPending[i], meeting: reunions[current]}
+                    data: { user: participantData, meeting: reunions[current] }
                 });
-            })
-
+            });
+    
             participant.append(info, status, deleteIcon);
-
-            let index = participantsMeeting.findIndex(participant => invitationsPending[i].prenom < participant.prenom);
+    
+            // Pour trier, on utilise email ou prénom si dispo
+            const compareValue = isRegistered ? participantData.prenom : displayEmail;
+            let index = participantsMeeting.findIndex(participant => compareValue < (participant.prenom || participant.email_participant));
             if (index !== -1) {
-                participantsMeeting.splice(index, 0, invitationsPending[i]);
+                participantsMeeting.splice(index, 0, participantData);
                 participantsContainer.splice(index, 0, participant);
             } else {
-                participantsMeeting.push(invitationsPending[i]);
+                participantsMeeting.push(participantData);
                 participantsContainer.push(participant);
             }
+        };
+    
+        for (let i = 0; i < invitationsPending.length; i++) {
+            appendParticipant(invitationsPending[i], 'Invitation envoyée', 'invitation-pending', 'pending', i);
         }
-
-        for(let i = 0; i < invitationsAccept.length; i++){
-            const participant = $(`<div class="participant" id="participant-accept-${i}">`);
-            const info = $('<p class="participant-info invitation-accept">');
-            const status = $('<p class="participant-status invitation-accept">');
-            const deleteIcon = $('<i class="bi bi-x-square-fill delete-participant">');
-
-            info.text(`${invitationsAccept[i].email} (${invitationsAccept[i].prenom} ${invitationsAccept[i].nom})`);
-            status.text('Invitation accepté');
-
-            deleteIcon.on("click", () => {
-                participant.remove();
-                participantsMeeting.filter(user => user.email != invitationsAccept[i].email);
-
-                $.ajax({
-                    url: "/api/newMeeting/getMeetingsByDate/deleteUser",
-                    type: "POST",
-                    data: {user: invitationsAccept[i], meeting: reunions[current]}
-                });
-            })
-
-            participant.append(info, status, deleteIcon);
-
-            let index = participantsMeeting.findIndex(participant => invitationsAccept[i].prenom < participant.prenom);
-            if (index !== -1) {
-                participantsMeeting.splice(index, 0, invitationsAccept[i]);
-                participantsContainer.splice(index, 0, participant);
-            } else {
-                participantsMeeting.push(invitationsAccept[i]);
-                participantsContainer.push(participant);
-            }
+    
+        for (let i = 0; i < invitationsAccept.length; i++) {
+            appendParticipant(invitationsAccept[i], 'Invitation acceptée', 'invitation-accept', 'accept', i);
         }
-
-        for(let container of participantsContainer){
+    
+        for (let i = 0; i < invitationNotRegisteredPending.length; i++) {
+            appendParticipant(invitationNotRegisteredPending[i], 'Invitation envoyée', 'invitation-pending', 'pending-nr', i, false);
+        }
+    
+        for (let i = 0; i < invitationNotRegisteredAccept.length; i++) {
+            appendParticipant(invitationNotRegisteredAccept[i], 'Invitation acceptée', 'invitation-accept', 'accept-nr', i, false);
+        }
+    
+        for (let container of participantsContainer) {
             participantPanel.append(container);
         }
     }
+    
 
     function fillParticipant(){
         participantPanel.empty();
         let invitationsPending = [];
+        let invitationNotRegisteredPending = [];
         let invitationsAccept = [];
+        let invitationNotRegisteredAccept = [];
 
         $.ajax({
             url: "/api/newMeeting/getMeetingsByDate/getUsersMeeting",
@@ -243,8 +235,10 @@ $(document).ready(function (){
             success: function(res){
                 invitationsPending = res[0];
                 invitationsAccept = res[1];
+                invitationNotRegisteredPending = res[2];
+                invitationNotRegisteredAccept = res[3];
 
-                createParticipantTag(invitationsPending, invitationsAccept);
+                createParticipantTag(invitationsPending, invitationsAccept, invitationNotRegisteredPending, invitationNotRegisteredAccept);
             }
         });
     }

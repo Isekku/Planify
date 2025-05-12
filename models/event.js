@@ -1,4 +1,5 @@
 const pool = require("../db/pool");
+const sendInvitationMail = require('../mailer/mailer'); // <-- chemin relatif
 
 /**
  * Classe permettant de créer une réunion sous une forme JSON
@@ -53,6 +54,19 @@ async function getMeetingUsers(meeting){
     try {
         const result = await pool.query(
             'SELECT utilisateur.* FROM utilisateur JOIN participation ON email = email_participant WHERE id_reunion = $1',
+            [meeting.id]
+        );
+        return result.rows;
+    } catch(err) {
+        console.error("Erreur de récupération des utilisateurs de la réunion :", err);
+        return [];
+    }
+}
+
+async function getParticipantNotRegisteredUsers(meeting){
+    try {
+        const result = await pool.query(
+            'SELECT email_participant FROM participation WHERE id_reunion = $1 AND email_participant NOT IN (SELECT email FROM utilisateur)',
             [meeting.id]
         );
         return result.rows;
@@ -127,6 +141,25 @@ async function getInvitationUsers(meeting){
 }
 
 /**
+ * Méthode permettant de récupérer les utilisateurs invité à une réunion donné en paramètre.
+ * @param {Meeting} meeting - Réunion sous format JSON 
+ * @returns Liste des utilisateurs invité de la réunion donné en paramètre.
+ * @returns [] en cas d'erreur sur la base de donnée et rien sinon.
+ */
+async function getInvitationNotRegisteredUsers(meeting){
+    try {
+        const result = await pool.query(
+            'SELECT email_participant FROM invitation WHERE id_reunion = $1 AND email_participant NOT IN (SELECT email FROM utilisateur)',
+            [meeting.id]
+        );
+        return result.rows;
+    } catch(err) {
+        console.error("Erreur de récupération des utilisateurs de la réunion :", err);
+        return [];
+    }
+}
+
+/**
  * Méthode permettant de retirer une invitation donné en paramètre de la base de donnée
  * @param {*} invitation - Invitation sous format JSON (Contenant l'id de la réunion et le mail du participant)
  * @returns [] en cas d'erreur sur la base de donnée et rien sinon.
@@ -176,6 +209,55 @@ async function removeParticipation(user, meeting){
 }
 
 /**
+ * Méthode permettant d'ajouter un participant à une réunion
+ * @param {user} - Utilisateur souhaitant être ajouté.
+ * @param {Meeting} meeting - Réunion sous format JSON 
+ * @returns {Promise} - Renvoie une promesse vide en cas de succès et une erreur en cas d'échec.
+ */
+async function addParticipation(user, meeting) {
+    try {
+        // Ajouter à la table participation
+        await pool.query(
+            'INSERT INTO participation (id_reunion, email_participant) VALUES ($1, $2)',
+            [
+                meeting.id,
+                user.email
+            ]
+        );
+        console.log(`La participation à l'évènement ${meeting.id} pour l'utilisateur ${user.email} a été ajoutée`);
+
+    } catch (err) {
+        console.error("Erreur d'ajout de participation: ", err);
+        throw new Error("Erreur d'ajout de participation");
+    }
+}
+
+/**
+ * Méthode permettant d'ajouter une invitation à une réunion
+ * @param {user} - Utilisateur souhaitant être ajouté.
+ * @param {Meeting} meeting - Réunion sous format JSON 
+ * @returns {Promise} - Renvoie une promesse vide en cas de succès et une erreur en cas d'échec.
+ */
+async function addInvitation(user, meeting) {
+    try {
+        // Ajouter à la table invitation
+        await pool.query(
+            'INSERT INTO invitation (id_reunion, email_participant) VALUES ($1, $2)',
+            [
+                meeting.id,
+                user.email
+            ]
+        );
+        console.log(`L'invitation à l'évènement ${meeting.id} pour l'utilisateur ${user.email} a été envoyée`);
+
+    } catch (err) {
+        console.error("Erreur d'ajout de participation: ", err);
+        throw new Error("Erreur d'ajout de participation");
+    }
+}
+
+
+/**
  * Méthode permettant d'accepte l'invitation donné en paramètre dans la base de donnée.
  * @param {*} invitation - Invitation sous format JSON (Contenant l'id de la réunion et le mail du participant)
  * @returns [] en cas d'erreur sur la base de donnée et rien sinon.
@@ -198,6 +280,16 @@ async function acceptInvitation(invitation) {
         console.error("Erreur lors de l'acceptation d'une invitation : ",err);
         return[];
     }
+}
+
+async function envoiMail(nomMeeting, emailOrganisateur, idMeeting, mailParticipant){
+    const url = `http://127.0.0.1:2700/participation/${idMeeting}/${emailOrganisateur}/${mailParticipant}`;
+
+    await sendInvitationMail({
+        email: mailParticipant,
+        url,
+        nomReunion: nomMeeting
+      });
 }
 
 /**
@@ -228,6 +320,7 @@ async function createMeeting(meeting){
                     [id, user]
                 );
                 console.log(`Utilisateur ${user} inséré`);
+                envoiMail(meeting.nom, meeting.email_organisateur, id, user);
             }
         }
         console.log("Meeting ajouté avec succès");
@@ -264,6 +357,7 @@ async function modifyMeeting(id, meeting){
                     [id, user]
                 );
                 console.log(`Utilisateur ${user} inséré`);
+                envoiMail(meeting.nom, meeting.email_organisateur, id, user);
             }
         }
      } catch(err) {
@@ -293,4 +387,18 @@ async function removeMeeting(meeting, user_email){
     }
 }
 
-module.exports = { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting, getInvitationUsers, removeParticipation, removeMeeting, getMeetingById, getUserAlreadyInMeeting, modifyMeeting};
+
+async function isMeetingExist(meetingID, organisateur_email){
+    try {
+        const result = await pool.query(
+            'SELECT * FROM reunion WHERE id = $1 AND email_organisateur = $2',
+            [meetingID, organisateur_email]
+        );
+        return result.rows;
+    } catch(err) {
+        console.error("Erreur de récupération de la réunion :", err);
+        return [];
+    }
+}
+
+module.exports = { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitation, createMeeting, getInvitationUsers, removeParticipation, removeMeeting, getMeetingById, getUserAlreadyInMeeting, modifyMeeting, isMeetingExist, addParticipation, addInvitation, getParticipantNotRegisteredUsers, getInvitationNotRegisteredUsers};

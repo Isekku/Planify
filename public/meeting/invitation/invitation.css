@@ -1,0 +1,9 @@
+#mainContainer{
+    min-width: 1000px;
+}
+
+.container-fluid{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}

@@ -170,6 +170,15 @@ h2 {
     max-height: 200px;
 }
 
+.participant-info {
+    flex: 4;
+    text-align: center;
+    max-width: 150px;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: normal; /* Permet de revenir à la ligne */
+}
+
 #modificationButton * {
     flex: 2;
     width: 70%;

@@ -7,6 +7,7 @@ const { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitatio
 router.get("/dashboard", dashboard);
 
 router.get("/api/invitations", async (req, res) => {
+    if(!req.session.user) res.redirect("/signin");
     let result = await getUserInvitations(req.session.user.email);
     for(let row of result){
         row.users = await getMeetingUsers(row);

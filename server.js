@@ -31,6 +31,11 @@ app.use('/', authRoutes);
 app.use('/', eventRoutes);
 app.use('/', dashboardRoutes);
 
+app.use((req, res, next) => {
+    res.status(404).render('error/error', { message: "La page demandée est introuvable." });
+});
+
+
 app.listen(PORT, () => {
     console.log(`Serveur démarré sur le port ${PORT}`);
 });
