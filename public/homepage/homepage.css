@@ -32,6 +32,11 @@ body {
   color: white;
   font-size: 2rem;
 }
+.navbar-brand:hover {
+  color: white !important; 
+  opacity: 1 !important; 
+  text-decoration: none; 
+}
 
 .btn-light {
   background: white;
