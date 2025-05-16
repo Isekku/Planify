@@ -1,16 +1,16 @@
 const nodemailer = require('nodemailer');
 
 const transporter = nodemailer.createTransport({
-    service: 'gmail',
+    service: process.env.MAIL_SERVICE,
     auth: {
-        user: 'nepasrepondre.planify@gmail.com',
+        user: process.env.MAIL_USER,
         pass: process.env.MAIL_PASSWORD
     }
 });
 
 const sendInvitationMail = async ({email, url, nomReunion}) => {
     const mailOptions = {
-        from: '"Planify" <nepasrepondre.planify@gmail.com>',
+        from: `"Planify" <${process.env.MAIL_USER}>`,
         to: email,
         subject: `Invitation à la réunion : ${nomReunion}`,
         text: `
