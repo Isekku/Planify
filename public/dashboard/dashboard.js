@@ -1,29 +1,11 @@
 import CalendarLib from "../calendar-library.js";
 
+import { convertToHourFormat, afficheDate } from '../date-utils.js';
+
+
 let date = new Date();
 let invitations = [];
 let participations = [];
-
-//TODO : Mettre cette fonction dans un fichier à part car utilisé par dashboard et calendar.js
-/**
- * Convertit une heure au format "00:00:00" en format "00h00"
- * @param {string} timeString - L'heure au format "00:00:00"
- * @returns {string} L'heure au format "00h00"
- */
-function convertToHourFormat(timeString) {
-    // Vérifier si le format d'entrée est valide
-    if (!/^\d{2}:\d{2}:\d{2}$/.test(timeString)) {
-        throw new Error("Format d'entrée invalide. Utilisez le format 00:00:00");
-    }
-    const [hours, minutes] = timeString.split(':');
-    return `${hours}h${minutes}`;
-}
-
-//TODO : Mettre cette fonction dans un fichier à part car utilisé par dashboard et calendar.js
-function afficheDate(date){
-    const months = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
-    return date.getDate() + " " + months[date.getMonth()] + " " + date.getFullYear()
-}
 
 /**
  * Crée un carrousel pour afficher une liste de réunions
