@@ -1,26 +1,21 @@
-
-
--- Attribution des privilèges à l'utilisateur server pour la base de données
-GRANT ALL PRIVILEGES ON DATABASE planification_reunio TO server;
-
 -- Création de la table utilisateur
 CREATE TABLE IF NOT EXISTS utilisateur (
-    nom VARCHAR(100),
-    prenom VARCHAR(100),
     email VARCHAR(255) PRIMARY KEY,
+    nom VARCHAR(100),
+    prenom VARCHAr(100),
     password VARCHAR(255)
 );
 
 -- Création de la table reunion
 CREATE TABLE IF NOT EXISTS reunion (
     id SERIAL PRIMARY KEY,
-    nom VARCHAR(255) NOT NULL,
-    description VARCHAR(200) NOT NULL,
     email_organisateur VARCHAR(255),
     date DATE,
     heure_debut TIME,
     heure_fin TIME,
-    CONSTRAINT fk_organisateur FOREIGN KEY (email_organisateur) REFERENCES utilisateur(email)
+    nom VARCHAR(255) NOT NULL,
+    description VARCHAR(200) NOT NULL,
+    CONSTRAINT reunion_email_organisateur_fkey FOREIGN KEY (email_organisateur) REFERENCES utilisateur(email) ON DELETE CASCADE
 );
 
 -- Création de la table participation
@@ -28,8 +23,7 @@ CREATE TABLE IF NOT EXISTS participation (
     id_reunion INT,
     email_participant VARCHAR(255),
     PRIMARY KEY (id_reunion, email_participant),
-    CONSTRAINT fk_reunion FOREIGN KEY (id_reunion) REFERENCES reunion(id),
-    CONSTRAINT fk_participant FOREIGN KEY (email_participant) REFERENCES utilisateur(email)
+    CONSTRAINT fk_reunion_participation FOREIGN KEY (id_reunion) REFERENCES reunion(id) ON DELETE CASCADE
 );
 
 -- Création de la table invitation
@@ -37,18 +31,5 @@ CREATE TABLE IF NOT EXISTS invitation (
     id_reunion INT,
     email_participant VARCHAR(255),
     PRIMARY KEY (id_reunion, email_participant),
-    CONSTRAINT fk_reunion FOREIGN KEY (id_reunion) REFERENCES reunion(id),
-    CONSTRAINT fk_participant FOREIGN KEY (email_participant) REFERENCES utilisateur(email)
+    CONSTRAINT fk_reunion_invitation FOREIGN KEY (id_reunion) REFERENCES reunion(id) ON DELETE CASCADE
 );
-
--- Attribution des privilèges à l'utilisateur 'server' pour la table 'utilisateur'
-GRANT SELECT, INSERT, UPDATE, DELETE ON utilisateur TO server;
-
--- Attribution des privilèges à l'utilisateur 'server' pour la table 'reunion'
-GRANT SELECT, INSERT, UPDATE, DELETE ON reunion TO server;
-
--- Attribution des privilèges à l'utilisateur 'server' pour la table 'participation'
-GRANT SELECT, INSERT, UPDATE, DELETE ON participation TO server;
-
--- Attribution des privilèges à l'utilisateur 'server' pour la table 'invitation'
-GRANT SELECT, INSERT, UPDATE, DELETE ON invitation TO server;
