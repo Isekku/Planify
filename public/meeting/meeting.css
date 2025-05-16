@@ -1,5 +1,6 @@
 body{
     height: initial !important;
+    padding-top: 100px !important;
 }
 
 #mainContainer{

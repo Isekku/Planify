@@ -7,6 +7,18 @@ router.get("/signup", (req, res) => {
     res.render("sign-page/signup/signup", {errorMessage: undefined, successMessage: undefined});
 });
 
+router.get("/logout", (req, res) => {
+    req.session.destroy(err => {
+        if(err){
+            console.error("Erreur de destruction de session :", err);
+            return res.redirect('/dashboard');
+        }
+
+        res.clearCookie('connect.sid');
+        return res.redirect('/signin');
+    });
+})
+
 router.post("signup", signup);
 
 router.get("/signin", (req, res) => {
