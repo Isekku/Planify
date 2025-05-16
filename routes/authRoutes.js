@@ -19,7 +19,7 @@ router.get("/logout", (req, res) => {
     });
 })
 
-router.post("signup", signup);
+router.post("/signup", signup);
 
 router.get("/signin", (req, res) => {
     if(req.session.user) return res.redirect("/dashboard")
