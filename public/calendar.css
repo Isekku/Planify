@@ -29,6 +29,12 @@
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
+#monthTitle:hover{
+  color: rgb(252, 239, 255);
+  cursor: pointer;
+}
+
+
 #prevMonth,
 #nextMonth {
   transform: scale(2);
