@@ -225,7 +225,7 @@ function accept(index) {
         type: "POST",
         data: { id_reunion: invitId },
         success: function(response) {
-            console.log("Invitation acceptée avec succès");
+            console.log(`Une invitation à la réunion ${invitID} été accepté`);
             loadInvitations();
             loadParticipations();
         }
@@ -240,7 +240,7 @@ function decline(index) {
         type: "POST",
         data: { id_reunion: invitId },
         success: function(response) {
-            console.log("Invitation déclinée avec succès");
+            console.log("Une invitation à la réunion ${invitID} été refusé");
             loadInvitations();
         }
     });

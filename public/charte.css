@@ -14,11 +14,13 @@
 
 body{
     display: flex;
+    flex-direction: column;
     height: 100vh;
     justify-content: center;
     align-items: center;
     background-color: rgb(251, 251, 251);
     padding-top: 60px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .togglePassword{
@@ -93,4 +95,40 @@ footer {
   #disconnectLink{
     text-decoration: none;
     color: white;
+  }
+
+  .btn-primary{
+    background-color: var(--primary);
+    border-color: var(--primary-hover);
+  }
+
+  .btn-primary:hover{
+    background-color: var(--primary-hover);
+    border-color: var(--primary);
+  }
+
+  .site-header {
+    padding: 1rem 2rem;
+  }
+  
+  .site-header a {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: var(--primary);
+  }
+  
+  .site-header a:hover {
+    color: var(--primary-light);
+  }
+  
+  .site-header img {
+    width: 40px;
+    height: 40px;
+    margin-right: 0.75rem;
+  }
+  
+  .site-header span {
+    font-size: 1.5rem;
+    font-weight: 600;
   }
