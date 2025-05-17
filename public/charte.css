@@ -1,9 +1,24 @@
+:root {
+    --bg-light: #f4f2f7;
+    --bg-card: #ffffff;
+    --bg-gradient: linear-gradient(135deg, #8e2de2, #4a00e0);
+    --text-dark: #1f1f29;
+    --text-muted: #6b7280;
+    --primary: #7c3aed;
+    --primary-light: #c084fc;
+    --primary-hover: #6d28d9;
+    --success: #10b981;
+    --danger: #ef4444;
+    --shadow: 0 12px 30px rgba(112, 0, 255, 0.1);
+  }
+
 body{
     display: flex;
     height: 100vh;
     justify-content: center;
     align-items: center;
     background-color: rgb(251, 251, 251);
+    padding-top: 60px;
 }
 
 .togglePassword{
@@ -47,6 +62,35 @@ textarea {
     resize: none;
 }
 
+footer {
+  padding: 4rem 0 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
 .input {
     margin-bottom: 10px;
 }
+
+#logo_navbar{
+    width: 45px !important;
+    height: 45px;
+    margin-right: 10px;
+  }
+  
+  nav {
+    background-color: rgba(124, 58, 237, 0.8);
+  }
+  
+  .nav-link:hover{
+    text-decoration: underline;
+  }
+  
+  #disconnectButton:hover{
+    background-color: var(--danger);
+    border-color: var(--danger);
+  }
+  
+  #disconnectLink{
+    text-decoration: none;
+    color: white;
+  }

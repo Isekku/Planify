@@ -12,7 +12,9 @@
     --shadow: 0 12px 30px rgba(112, 0, 255, 0.1);
   }
 
-
+body{
+  padding-top: 60px;
+}
 
   /* Ajoutez ce CSS dans votre fichier dashboard.css */
 
@@ -194,3 +196,31 @@
     animation: fadeIn 0.4s ease-in-out;
   }
   
+  footer {
+    padding: 4rem 0 2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+#logo_navbar{
+  width: 45px !important;
+  height: 45px;
+  margin-right: 10px;
+}
+
+nav {
+  background-color: rgba(124, 58, 237, 0.8);
+}
+
+.nav-link:hover{
+  text-decoration: underline;
+}
+
+#disconnectButton:hover{
+  background-color: var(--danger);
+  border-color: var(--danger);
+}
+
+#disconnectLink{
+  text-decoration: none;
+  color: white;
+}

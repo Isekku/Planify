@@ -1,4 +1,4 @@
-const pool = require("../db/pool");
+const pool = require("../utils/pool");
 
 /**
  * Classe permettant de créer un utilisateur sous une forme JSON
@@ -200,6 +200,11 @@ async function isUserInParticipation(user_email, meetingID){
     }
 }
 
+/**
+ * Méthode permettant de vérifier si un utilisateur est inscrit.
+ * @param user_email - Email de l'utilisateur à vérifier.
+ * @returns true si l'utilisateur existe, [] en cas d'erreur.
+ */
 async function isUserRegistered(user_email){
     try {
         const result = await pool.query(

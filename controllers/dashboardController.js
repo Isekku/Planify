@@ -16,7 +16,7 @@ async function dashboard(req, res){
         row.users = await eventMod.getMeetingUsers(row);
     }
     
-    return res.render("dashboard/dashboard", {
+    return res.render("dashboard", {
         prenom: req.session.user.prenom,
         nom: req.session.user.nom,
         nombreEvent: result.length,
@@ -187,6 +187,11 @@ try {
 }
 }
 
+/**
+ * Vérifie si des conflits sont présent avec la réunion donné en paramètres.
+ * @param {import('express').Request} req - L'objet de requête HTTP
+ * @param {import('express').Response} res - L'objet de réponse HTTP
+ */
 function checkInvitationConflicts(req, res) {
     const invitationId = req.params.id;
     

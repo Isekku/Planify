@@ -166,9 +166,15 @@ async function traitementRecuperationReunion(req, res){
         return res.redirect("/dashboard"); //TODO: CRÉER UNE PAGE D'ERREUR
     }
 
-    return res.render("meeting/modify-meeting/modify-meeting", {meeting: JSON.stringify(reunion[0]), already: JSON.stringify(invite_participant)});
+    return res.render("modify-meeting", {meeting: JSON.stringify(reunion[0]), already: JSON.stringify(invite_participant)});
 }
 
+/**
+ * Méthode permettant de charger une page web d'invitation en fonction de la réunion et des informations 'unique' donné en GET.
+ * 
+ * @param {import('express').Request} req  - L'objet de reqûete HTTP.
+ * @param {import('express').Response} res - L'objet de réponse HTTP.
+ */
 async function traitementInvitationParMail(req, res){
     const id = req.params.id;
     const emailOrganisateur = req.params.emailOrganisateur;
@@ -176,18 +182,24 @@ async function traitementInvitationParMail(req, res){
 
     let meeting = await eventMod.isMeetingExist(id, emailOrganisateur);
     if(meeting.length != 1){
-        return res.render("error/error", {message: "La réunion donné n'existe pas"});
+        return res.render("error", {message: "La réunion donné n'existe pas"});
     }
     let isUserInInvitation = await userMod.isUserInInvitation(emailParticipant, id);
     let isUserInParticipation = await userMod.isUserInParticipation(emailParticipant, id);
 
     if(!isUserInInvitation && !isUserInParticipation){
-        return res.render("error/error", {message: "L'utilisateur donné n'est pas invité ou ne participe par à la réunion."});
+        return res.render("error", {message: "L'utilisateur donné n'est pas invité ou ne participe par à la réunion."});
     }
 
-    return res.render("meeting/invitation/invitation", {reunion: meeting[0], emailParticipant: emailParticipant, isAlready: isUserInParticipation});
+    return res.render("invitation", {reunion: meeting[0], emailParticipant: emailParticipant, isAlready: isUserInParticipation});
 }
 
+/**
+ * Méthode permettant à un utilisateur non connecté d'accepter une réunion via le lien fourni par mail.
+ * 
+ * @param {import('express').Request} req  - L'objet de reqûete HTTP.
+ * @param {import('express').Response} res - L'objet de réponse HTTP.
+ */
 async function traitementAjoutParticipant(req, res){
     const { emailParticipant, idReunion } = req.body;
 
@@ -197,6 +209,12 @@ async function traitementAjoutParticipant(req, res){
     console.log("Acceptation de l'invitation mis à jour");
 }
 
+/**
+ * Méthode permettant à un utilisateur non connecté de refuser une réunion via le lien fourni par mail.
+ * 
+ * @param {import('express').Request} req  - L'objet de reqûete HTTP.
+ * @param {import('express').Response} res - L'objet de réponse HTTP.
+ */
 async function traitementSuppressionParticipant(req, res){
     const emailParticipant = req.body.emailParticipant;
     const idReunion = req.body.idReunion

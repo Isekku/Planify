@@ -1,26 +1,21 @@
-
-
--- Attribution des privilèges à l'utilisateur server pour la base de données
-GRANT ALL PRIVILEGES ON DATABASE planification_reunio TO server;
-
 -- Création de la table utilisateur
 CREATE TABLE IF NOT EXISTS utilisateur (
-    nom VARCHAR(100),
-    prenom VARCHAR(100),
     email VARCHAR(255) PRIMARY KEY,
+    nom VARCHAR(100),
+    prenom VARCHAr(100),
     password VARCHAR(255)
 );
 
 -- Création de la table reunion
 CREATE TABLE IF NOT EXISTS reunion (
     id SERIAL PRIMARY KEY,
-    nom VARCHAR(255) NOT NULL,
-    description VARCHAR(200) NOT NULL,
     email_organisateur VARCHAR(255),
     date DATE,
     heure_debut TIME,
     heure_fin TIME,
-    CONSTRAINT fk_organisateur FOREIGN KEY (email_organisateur) REFERENCES utilisateur(email)
+    nom VARCHAR(255) NOT NULL,
+    description VARCHAR(200) NOT NULL,
+    CONSTRAINT reunion_email_organisateur_fkey FOREIGN KEY (email_organisateur) REFERENCES utilisateur(email) ON DELETE CASCADE
 );
 
 -- Création de la table participation
@@ -28,8 +23,7 @@ CREATE TABLE IF NOT EXISTS participation (
     id_reunion INT,
     email_participant VARCHAR(255),
     PRIMARY KEY (id_reunion, email_participant),
-    CONSTRAINT fk_reunion FOREIGN KEY (id_reunion) REFERENCES reunion(id),
-    CONSTRAINT fk_participant FOREIGN KEY (email_participant) REFERENCES utilisateur(email)
+    CONSTRAINT fk_reunion_participation FOREIGN KEY (id_reunion) REFERENCES reunion(id) ON DELETE CASCADE
 );
 
 -- Création de la table invitation
@@ -37,18 +31,25 @@ CREATE TABLE IF NOT EXISTS invitation (
     id_reunion INT,
     email_participant VARCHAR(255),
     PRIMARY KEY (id_reunion, email_participant),
-    CONSTRAINT fk_reunion FOREIGN KEY (id_reunion) REFERENCES reunion(id),
-    CONSTRAINT fk_participant FOREIGN KEY (email_participant) REFERENCES utilisateur(email)
+    CONSTRAINT fk_reunion_invitation FOREIGN KEY (id_reunion) REFERENCES reunion(id) ON DELETE CASCADE
 );
 
--- Attribution des privilèges à l'utilisateur 'server' pour la table 'utilisateur'
-GRANT SELECT, INSERT, UPDATE, DELETE ON utilisateur TO server;
+-- Ajouts d'exemples
 
--- Attribution des privilèges à l'utilisateur 'server' pour la table 'reunion'
-GRANT SELECT, INSERT, UPDATE, DELETE ON reunion TO server;
+INSERT INTO utilisateur (email, nom, prenom, password) VALUES
+('alice@example.com', 'Dupont', 'Alice', 'hashed_password_1'),
+('bob@example.com', 'Martin', 'Bob', 'hashed_password_2'),
+('carla@example.com', 'Durand', 'Carla', 'hashed_password_3');
 
--- Attribution des privilèges à l'utilisateur 'server' pour la table 'participation'
-GRANT SELECT, INSERT, UPDATE, DELETE ON participation TO server;
+INSERT INTO reunion (email_organisateur, date, heure_debut, heure_fin, nom, description) VALUES
+('alice@example.com', '2025-05-20', '10:00:00', '11:00:00', 'Réunion projet Alpha', 'Suivi de lavancement du projet Alpha'),
+('bob@example.com', '2025-05-21', '14:00:00', '15:30:00', 'Point mensuel', 'Discussion des KPI du mois'),
+('alice@example.com', '2025-05-22', '09:00:00', '10:30:00', 'Réunion RH', 'Révision des besoins en recrutement');
 
--- Attribution des privilèges à l'utilisateur 'server' pour la table 'invitation'
-GRANT SELECT, INSERT, UPDATE, DELETE ON invitation TO server;
+INSERT INTO participation (id_reunion, email_participant) VALUES
+(1, 'bob@example.com'),
+(2, 'alice@example.com');
+
+INSERT INTO invitation (id_reunion, email_participant) VALUES
+(1, 'carla@example.com'),
+(3, 'carla@example.com');

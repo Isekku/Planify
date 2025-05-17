@@ -20,6 +20,8 @@
       </div>
 *
 */
+
+
 const CalendarLib = {
   weekDays: ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"],
   monthNames: ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", 
@@ -64,10 +66,17 @@ const CalendarLib = {
     $('#month-name').html(`
       <div class="d-flex justify-content-between align-items-center">
         <button id="prevMonth" class="btn btn-sm btn-link text-white"><i class="bi bi-caret-left-fill"></i></button>
-        <span>${this.monthNames[this.displayMonth]} ${this.displayYear}</span>
+        <span id="monthTitle">${this.monthNames[this.displayMonth]} ${this.displayYear}</span>
         <button id="nextMonth" class="btn btn-sm btn-link text-white"><i class="bi bi-caret-right-fill"></i></button>
       </div>
     `);
+
+    $('#monthTitle').click(() => {
+      this.displayMonth = todayMonth;
+      this.displayYear  = todayYear;
+      this.createCalendar(reunions, dayClickCallback);
+      
+    });
 
     
     $('#prevMonth').click(() => {
@@ -183,6 +192,7 @@ const CalendarLib = {
         this.displayYear--;
       }
   },
+
   
   /**
    * Récupère les IDs des réunions pour un jour spécifique

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+  <!-- Définitions des couleurs et effets -->
+  <defs>
+    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8e2de2;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#4a00e0;stop-opacity:1" />
+    </linearGradient>
+    <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3" />
+      <feOffset dx="0" dy="4" result="offsetblur" />
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.3" />
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Calendrier icône centré -->
+  <g transform="translate(10, 10)" filter="url(#dropShadow)">
+    <!-- Corps du calendrier - fond blanc -->
+    <rect x="5" y="10" width="50" height="45" rx="8" fill="#ffffff"/>
+    
+    <!-- Ligne en-dessous de l'en-tête -->
+    <rect x="5" y="20" width="50" height="1" fill="#f4f2f7"/>
+    
+    <!-- Jours de la semaine (7 colonnes) -->
+    <rect x="12" y="10" width="1" height="45" fill="#f4f2f7"/>
+    <rect x="19" y="10" width="1" height="45" fill="#f4f2f7"/>
+    <rect x="26" y="10" width="1" height="45" fill="#f4f2f7"/>
+    <rect x="33" y="10" width="1" height="45" fill="#f4f2f7"/>
+    <rect x="40" y="10" width="1" height="45" fill="#f4f2f7"/>
+    <rect x="47" y="10" width="1" height="45" fill="#f4f2f7"/>
+    
+    <!-- Lignes horizontales pour les semaines -->
+    <rect x="5" y="27" width="50" height="1" fill="#f4f2f7"/>
+    <rect x="5" y="34" width="50" height="1" fill="#f4f2f7"/>
+    <rect x="5" y="41" width="50" height="1" fill="#f4f2f7"/>
+    <rect x="5" y="48" width="50" height="1" fill="#f4f2f7"/>
+    
+    <!-- Ajout de la bordure violette après les barres -->
+    <rect x="5" y="10" width="50" height="45" rx="8" fill="none" stroke="#7c3aed" stroke-width="2"/>
+    
+    <!-- Haut du calendrier -->
+    <rect x="5" y="5" width="50" height="10" rx="8" fill="url(#logoGradient)"/>
+    
+    <!-- Points d'accroche du calendrier (position asymétrique) -->
+    <rect x="16" y="2" width="4" height="6" rx="2" fill="#7c3aed"/>
+    <rect x="42" y="2" width="4" height="6" rx="2" fill="#7c3aed"/>
+    
+    <!-- Marque de contrôle sur le calendrier (déplacée un peu plus haut et à droite) -->
+    <circle cx="39" cy="29" r="7" fill="#c084fc" opacity="0.9"/>
+    <path d="M35.5 29 L38 31.5 L42.5 27" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    
+    <!-- Cercle d'événement plus gros -->
+    <circle cx="23" cy="45" r="4.5" fill="#10b981" opacity="0.9"/>
+  </g>
+</svg>
