@@ -26,7 +26,6 @@ $(document).ready(function (){
 
     let submitButton = $("#submitButton");
   
-    //TODO : Mettre cette fonction dans un fichier à part car utilisé par dashboard et calendar.js
     function afficheDate(date){
         const months = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
         return date.getDate() + " " + months[date.getMonth()] + " " + date.getFullYear()
@@ -39,10 +38,7 @@ $(document).ready(function (){
         }
         const [hours, minutes] = timeString.split(':');
         return `${hours}h${minutes}`;
-    }
-      
-    //TODO : Mettre cette fonction dans un fichier à part car utilisé par dashboard et calendar.js
-      
+    }      
 
     function resetStyle(){
 
@@ -52,8 +48,8 @@ $(document).ready(function (){
         modificationRightArrow.css({"color": "grey", "cursor": "initial"});
         modificationRightArrow.off();
 
-        modifyButton.css("background-color", "grey");
-        deleteButton.css("background-color", "grey");
+        modifyButton.css({"background-color": "grey", "border-color": "grey"});
+        deleteButton.css({"background-color": "grey", "border-color": "grey"});
 
         meetingTitle.text("-");
         dateText.text("-");
@@ -75,10 +71,10 @@ $(document).ready(function (){
         dateText.text(afficheDate(date));
         hourText.text(convertToHourFormat(reunions[current].heure_debut) + "-" + convertToHourFormat(reunions[current].heure_fin));
 
-        modifyButton.css("background-color", "#8e2de2");
+        modifyButton.css({"background-color": "#8e2de2", "border-color": "#8e2de2"});
         modifyButton.on("click", modifyButtonClicked);
 
-        deleteButton.css("background-color", "#ef4444");
+        deleteButton.css({"background-color": "#ef4444", "border-color": "#ef4444"});
         deleteButton.on("click", deleteButtonClicked);
 
         fillParticipant();
@@ -86,13 +82,13 @@ $(document).ready(function (){
 
         if(isLeft){
             if(current === 0){
-                modificationLeftArrow.css({"color": "grey", "cursor": "initial"});
+                modificationLeftArrow.css({"color": "grey", "cursor": "initial", "border-color": "grey"});
                 modificationLeftArrow.off();
             }
 
             if(length > 0){
                 modificationRightArrow.off();
-                modificationRightArrow.css({"color": "black", "cursor": "pointer"});
+                modificationRightArrow.css({"color": "#6d28d9", "cursor": "pointer"});
                 modificationRightArrow.on("click", () => {
                     current = (current + 1) % reunions.length;
                     arrowButtonClicked(false);
@@ -102,11 +98,11 @@ $(document).ready(function (){
 
         else{
             if(current === length-1){
-                modificationRightArrow.css({"color": "grey", "cursor": "initial"});
+                modificationRightArrow.css({"color": "grey", "cursor": "initial", "border-color": "grey"});
                 modificationRightArrow.off();
             }
 
-            modificationLeftArrow.css({"color": "black", "cursor": "pointer"});
+            modificationLeftArrow.css({"color": "#6d28d9", "cursor": "pointer"});
             modificationLeftArrow.off();
             modificationLeftArrow.on("click", () => {
                 current = (current - 1) % reunions.length;
@@ -255,16 +251,16 @@ $(document).ready(function (){
             dateText.text(afficheDate(date));
             hourText.text(convertToHourFormat(reunions[0].heure_debut) + "-" + convertToHourFormat(reunions[0].heure_fin));
 
-            modifyButton.css("background-color", "#8e2de2");
+            modifyButton.css({"background-color": "#8e2de2", "border-color": "#8e2de2"});
             modifyButton.on("click", modifyButtonClicked);
 
-            deleteButton.css("background-color", "#ef4444");
+            deleteButton.css({"background-color": "#ef4444", "border-color": "#ef4444"});
             deleteButton.one("click", deleteButtonClicked);
 
             modificationLeftArrow
 
             if(reunions.length > 1){
-                modificationRightArrow.css({"color": "black", "cursor": "pointer"});
+                modificationRightArrow.css({"color": "#6d28d9", "cursor": "pointer"});
 
                 modificationRightArrow.on("click", () => {
                     current = (current + 1) % reunions.length;

@@ -163,7 +163,7 @@ async function traitementRecuperationReunion(req, res){
     let invite_participant = await eventMod.getUserAlreadyInMeeting(req.params.id)
 
     if(reunion.length != 1){
-        return res.redirect("/dashboard"); //TODO: CRÉER UNE PAGE D'ERREUR
+        return res.redirect("/dashboard");
     }
 
     return res.render("modify-meeting", {meeting: JSON.stringify(reunion[0]), already: JSON.stringify(invite_participant)});
@@ -205,8 +205,6 @@ async function traitementAjoutParticipant(req, res){
 
     await eventMod.removeParticipation({email: emailParticipant}, {id: idReunion});
     await eventMod.addParticipation({email: emailParticipant}, {id: idReunion});
-
-    console.log("Acceptation de l'invitation mis à jour");
 }
 
 /**
@@ -221,8 +219,6 @@ async function traitementSuppressionParticipant(req, res){
 
     await eventMod.removeParticipation({email: emailParticipant}, {id: idReunion});
     await eventMod.addInvitation({email: emailParticipant}, {id: idReunion});
-
-    console.log("Refus de l'invitation mis à jour");
 }
 
 module.exports = { traitementInput, traitementFormulaire, traitementCalendar, traitementModificationReunion, traitementRecuperationUtilisateur, traitementSuppressionUtilisateur, traitementSuppressionReunion, traitementURLRedirection, traitementRecuperationReunion, traitementApplicationModificationReunion, traitementInvitationParMail, traitementAjoutParticipant, traitementSuppressionParticipant };

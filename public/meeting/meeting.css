@@ -142,10 +142,6 @@ h2 {
     margin-bottom: 10px;
 }
 
-#modificationContainer * {
-    /*border: 2px solid black;*/
-}
-
 #meetingTitlePanel{
     flex: 3;
     display: flex;
@@ -193,12 +189,10 @@ h2 {
 
 #modifyButton{
     background-color: #8e2de2;
-    border-color: #8e2de2;
 }
 
 #deleteButton{
     background-color: #ef4444;
-    border-color: #ef4444;
 }
 
 #hourAndDatePanel{

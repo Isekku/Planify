@@ -88,19 +88,19 @@ $(document).ready(function (){
     });
 
     tagInput.on("click", function(){
-        if(this.value.length == 0 && false) autocompleteList.empty();
+        $.ajax({
+            url: "/api/newMeeting/traitementInput",
+            type: "POST",
+            data: {input: this.value, already: participantList},
+            success: function(res){
+                autocompleteList.empty();
+                addUserInAutocomplete(res);
+            }
+        })
+    })
 
-        else{
-            $.ajax({
-                url: "/api/newMeeting/traitementInput",
-                type: "POST",
-                data: {input: this.value, already: participantList},
-                success: function(res){
-                    autocompleteList.empty();
-                    addUserInAutocomplete(res);
-                }
-            })
-        }
+    tagInput.on("blur", function(){
+        autocompleteList.empty();
     })
 
     addParticipantButton.on("click", function (e) {

@@ -9,7 +9,6 @@ const userMod = require('../models/user');
  */
 async function signup(req, res) {
     let user = await userMod.findUser(req.body.email, req.body.password);
-    console.log(user);
     if(user != -2){
         return res.render("sign-page/signup/signup", {errorMessage: "Compte déjà existant", successMessage: undefined});
     }
@@ -28,7 +27,6 @@ async function signup(req, res) {
  */
 async function  signin(req, res) {
     let user = await userMod.findUser(req.body.email, req.body.password);
-    console.log(user);
     if(user === -1){
         return res.render("sign-page/signin/signin", {errorMessage: "Mot de passe incorrect", successMessage: undefined});
     }
