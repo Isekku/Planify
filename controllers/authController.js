@@ -10,7 +10,7 @@ const userMod = require('../models/user');
 async function signup(req, res) {
     let user = await userMod.findUser(req.body.email, req.body.password);
     if(user != -2){
-        return res.render("sign-page/signup/signup", {errorMessage: "Compte déjà existant", successMessage: undefined});
+        return res.render("signup", {errorMessage: "Compte déjà existant", successMessage: undefined});
     }
     else{
         user = userMod.createNewUser(req);
@@ -28,10 +28,10 @@ async function signup(req, res) {
 async function  signin(req, res) {
     let user = await userMod.findUser(req.body.email, req.body.password);
     if(user === -1){
-        return res.render("sign-page/signin/signin", {errorMessage: "Mot de passe incorrect", successMessage: undefined});
+        return res.render("signin", {errorMessage: "Mot de passe incorrect", successMessage: undefined});
     }
     else if(user === -2){
-        return res.render("sign-page/signin/signin", {errorMessage: "L'e-mail n'est pas enregistré", successMessage: undefined});
+        return res.render("signin", {errorMessage: "L'e-mail n'est pas enregistré", successMessage: undefined});
     }
     else {
         req.session.user = {
@@ -56,7 +56,7 @@ async function forgotPassword(req, res){
         console.log("Mettre en place la gestion d'envoi de mail");
     }
     else{
-        return res.render("sign-page/forgot-password/forgot-password", {errorMessage: "L'e-mail n'est pas enregistré", successMessage: undefined});
+        return res.render("forgot-password", {errorMessage: "L'e-mail n'est pas enregistré", successMessage: undefined});
     }
 }
 
