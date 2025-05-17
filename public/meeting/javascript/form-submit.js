@@ -99,10 +99,6 @@ $(document).ready(function (){
         })
     })
 
-    tagInput.on("blur", function(){
-        autocompleteList.empty();
-    })
-
     addParticipantButton.on("click", function (e) {
         e.preventDefault();
         let input = tagInput.val();
