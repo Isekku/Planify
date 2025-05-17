@@ -48,8 +48,8 @@ $(document).ready(function (){
         modificationRightArrow.css({"color": "grey", "cursor": "initial"});
         modificationRightArrow.off();
 
-        modifyButton.css({"background-color": "grey", "border-color": "grey"});
-        deleteButton.css({"background-color": "grey", "border-color": "grey"});
+        modifyButton.css({"background-color": "grey", "border-color": "grey", "cursor": "initial"});
+        deleteButton.css({"background-color": "grey", "border-color": "grey", "cursor": "initial"});
 
         meetingTitle.text("-");
         dateText.text("-");
@@ -71,10 +71,10 @@ $(document).ready(function (){
         dateText.text(afficheDate(date));
         hourText.text(convertToHourFormat(reunions[current].heure_debut) + "-" + convertToHourFormat(reunions[current].heure_fin));
 
-        modifyButton.css({"background-color": "#8e2de2", "border-color": "#8e2de2"});
+        modifyButton.css({"background-color": "#8e2de2", "border-color": "#8e2de2", "cursor": "pointer"});
         modifyButton.on("click", modifyButtonClicked);
 
-        deleteButton.css({"background-color": "#ef4444", "border-color": "#ef4444"});
+        deleteButton.css({"background-color": "#ef4444", "border-color": "#ef4444", "cursor": "pointer"});
         deleteButton.on("click", deleteButtonClicked);
 
         fillParticipant();
@@ -139,11 +139,7 @@ $(document).ready(function (){
                 type: "POST",
                 data: reunions[current],
                 success: function(res){
-                    reunions = reunions.filter(reu => reu != reunions[current]);
-                    if(current > 0) current = (current - 1) % reunions.length;
-                    modifyCarroussel();
-
-                    overlay.css("display", "none");
+                    window.location.href = "/newMeeting"
                 }
             })
         })
@@ -151,6 +147,7 @@ $(document).ready(function (){
         closeOverlay = $("#closeOverlay");
         closeOverlay.on("click", () => {
             overlay.css("display", "none");
+            confirmButtonOverlay.off();
         })
     }
 
@@ -245,19 +242,17 @@ $(document).ready(function (){
             modificationLeftArrow.css({"color": "grey", "cursor": "initial"});
             modificationLeftArrow.off();
 
-            meetingTitle.text(reunions[0].nom);
+            meetingTitle.text(reunions[current].nom);
 
-            let date = new Date(reunions[0].date);
+            let date = new Date(reunions[current].date);
             dateText.text(afficheDate(date));
-            hourText.text(convertToHourFormat(reunions[0].heure_debut) + "-" + convertToHourFormat(reunions[0].heure_fin));
+            hourText.text(convertToHourFormat(reunions[current].heure_debut) + "-" + convertToHourFormat(reunions[current].heure_fin));
 
-            modifyButton.css({"background-color": "#8e2de2", "border-color": "#8e2de2"});
+            modifyButton.css({"background-color": "#8e2de2", "border-color": "#8e2de2", "cursor": "pointer"});
             modifyButton.on("click", modifyButtonClicked);
 
-            deleteButton.css({"background-color": "#ef4444", "border-color": "#ef4444"});
-            deleteButton.one("click", deleteButtonClicked);
-
-            modificationLeftArrow
+            deleteButton.css({"background-color": "#ef4444", "border-color": "#ef4444", "cursor": "pointer"});
+            deleteButton.on("click", deleteButtonClicked);
 
             if(reunions.length > 1){
                 modificationRightArrow.css({"color": "#6d28d9", "cursor": "pointer"});
