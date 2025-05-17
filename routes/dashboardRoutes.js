@@ -7,7 +7,7 @@ const { Meeting, findMeeting, getMeetingUsers, removeInvitation, acceptInvitatio
 router.get("/dashboard", dashboard);
 
 router.get("/api/invitations", async (req, res) => {
-    if(!req.session.user) res.redirect("/signin");
+    if(!req.session.user) !req.session.user.email;
     let result = await getUserInvitations(req.session.user.email);
     //Pour avoir les conflits liée au calendrier fournis en .ics
     if (req.session.calendarConflicts) {
