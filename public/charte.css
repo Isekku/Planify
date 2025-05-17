@@ -37,11 +37,15 @@ body{
 #errorMessage{
     border: 2px solid #EF9A9A;
     background-color: #FFCDD2;
+    padding: 10px;
+    border-radius: 10px;
 }
 
 #successMessage{
     border: 2px solid #A5D6A7;
     background-color: #C8E6C9; 
+    padding: 10px;
+    border-radius: 10px;
 }
 
 .panelMessage{
