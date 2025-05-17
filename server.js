@@ -25,10 +25,11 @@ app.use(session({
 }));
 
 app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'public'));
+app.set('views', path.join(__dirname, 'views'));
 
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'homepage/homepage.html'));
+    if(req.session.user) return res.redirect('/dashboard');
+    return res.sendFile(path.join(__dirname, 'public', 'homepage/homepage.html'));
   });
   
 app.use('/', authRoutes);
@@ -36,7 +37,7 @@ app.use('/', eventRoutes);
 app.use('/', dashboardRoutes);
 
 app.use((req, res, next) => {
-    res.status(404).render('error/error', { message: "La page demandée est introuvable." });
+    res.status(404).render('error', { message: "La page demandée est introuvable." });
 });
 
 

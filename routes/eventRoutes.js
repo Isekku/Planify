@@ -4,7 +4,7 @@ const { traitementInput, traitementFormulaire, traitementCalendar, traitementMod
 
 router.get("/newMeeting", (req, res) => {
     if(!req.session.user) return res.redirect("/signin");
-    return res.render("meeting/new-meeting/newmeeting", { errorMessage: undefined, successMessage: undefined })
+    return res.render("newmeeting", { errorMessage: undefined, successMessage: undefined })
 });
 
 router.get("/modifyEvent/:id", traitementRecuperationReunion);

@@ -354,9 +354,6 @@ $(document).ready(function() {
     loadInvitations();
     loadParticipations();
 
-    // Rafraîchir les invitations toutes les 30 secondes
-    setInterval(loadInvitations, 30000);
-
     const dropZone = $('#ics');
     const fileInput = $('#ics input[type="file"]');
 

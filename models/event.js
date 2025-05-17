@@ -1,5 +1,5 @@
-const pool = require("../db/pool");
-const sendInvitationMail = require('../mailer/mailer'); // <-- chemin relatif
+const pool = require("../utils/pool");
+const sendInvitationMail = require('../utils/mailer'); // <-- chemin relatif
 
 /**
  * Classe permettant de créer une réunion sous une forme JSON
@@ -63,6 +63,12 @@ async function getMeetingUsers(meeting){
     }
 }
 
+/**
+ * Méthode permettant de récupérer les utilisateurs d'une réunion donné en paramètre n'ayant pas de compte utilisateur
+ * @param {Meeting} meeting - Réunion sous format JSON 
+ * @returns Liste des utilisateurs non connecté de la réunion donné en paramètre.
+ * @returns [] en cas d'erreur sur la base de donnée et rien sinon.
+ */
 async function getParticipantNotRegisteredUsers(meeting){
     try {
         const result = await pool.query(
@@ -282,6 +288,14 @@ async function acceptInvitation(invitation) {
     }
 }
 
+/**
+ * Fonction permettant d'envoiyer un e-mail d'invitation à un participant pour une réunion spécifique.
+ *
+ * @param {string} nomMeeting - Le nom de la réunion.
+ * @param {string} emailOrganisateur - L'adresse e-mail de l'organisateur de la réunion.
+ * @param {number|string} idMeeting - L'identifiant unique de la réunion.
+ * @param {string} mailParticipant - L'adresse e-mail du participant à inviter.
+ */
 async function envoiMail(nomMeeting, emailOrganisateur, idMeeting, mailParticipant){
     const url = `http://127.0.0.1:2700/participation/${idMeeting}/${emailOrganisateur}/${mailParticipant}`;
 
@@ -289,7 +303,7 @@ async function envoiMail(nomMeeting, emailOrganisateur, idMeeting, mailParticipa
         email: mailParticipant,
         url,
         nomReunion: nomMeeting
-      });
+    });
 }
 
 /**
@@ -387,7 +401,12 @@ async function removeMeeting(meeting, user_email){
     }
 }
 
-
+/**
+ * Méthode permettant de vérifier l'existence d'une réunion.
+ * @param meetingID - Identifiant de la réunion.
+ * @param organisateur_email - Email de l'organisateur de la réunion.
+ * @returns [] en cas d'erreur, sinon un tableau de résultats.
+ */
 async function isMeetingExist(meetingID, organisateur_email){
     try {
         const result = await pool.query(
