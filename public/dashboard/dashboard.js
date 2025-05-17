@@ -77,13 +77,16 @@ function createReunionCarousel(items, containerId, carouselId, withButtons, acce
                         <p class="lead">${item.description}</p>
                         <p class="lead" id="${participantsId}"></p>`;
 
+
+        let conflictBtnId = `conflict-btn-${item.id}`;                
         // Ajout des boutons
         if (withButtons) {
             // Ajouter un bouton de conflit seulement si nécessaire
             let conflictBtn = '';
             if (item.hasConflict) {
+                
                 conflictBtn = `
-                    <button type="button" class="btn btn-conflict" onclick="showConflictDetails(${item.id})">
+                    <button type="button" class="btn btn-conflict" id="${conflictBtnId}">
                         Voir le conflit
                     </button>
                 `;
@@ -114,7 +117,15 @@ function createReunionCarousel(items, containerId, carouselId, withButtons, acce
                 $(`#${participantsId}`).append(`${user.prenom} ${user.nom}${userIndex < item.users.length - 1 ? ', ' : ''}`);
             }
         }
+
+        if (item.hasConflict) {
+            $(`#${conflictBtnId}`).on('click', function() {
+                showConflictDetails(item.id);
+            });
+        }
     }
+
+    
 
     if (withButtons) {
         $(`#${containerId} .accept-btn`).click(function() {
