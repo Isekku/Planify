@@ -225,7 +225,7 @@ function accept(index) {
         type: "POST",
         data: { id_reunion: invitId },
         success: function(response) {
-            console.log(`Une invitation à la réunion ${invitID} été accepté`);
+            console.log(`Une invitation à la réunion ${invitId} été accepté`);
             loadInvitations();
             loadParticipations();
         }

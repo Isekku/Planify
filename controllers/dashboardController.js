@@ -95,7 +95,7 @@ try {
     }
 
     // Récupérer les invitations actuelles de l'utilisateur
-    const userInvitations = await getUserInvitations(req.session.user.email);
+    const userInvitations = await userMod.getUserInvitations(req.session.user.email);
 
     // Analyser le fichier ICS avec ical.js
     const jcalData = ICAL.parse(icsContent);
